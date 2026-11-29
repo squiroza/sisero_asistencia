@@ -175,6 +175,7 @@ dialog::backdrop{background:rgba(7,29,58,.45)}
     <button class="nav" data-sec="nocturna">Asistencia nocturna</button>
     <button class="nav" data-sec="cobertura">Cobertura</button>
     <button class="nav" data-sec="coberturaNoche">Cobertura nocturna</button>
+    <button class="nav" data-sec="mensual">Cobertura mensual</button>
     <button class="nav" data-sec="elementos">Elementos</button>
     <button class="nav" data-sec="ef">EF</button>
     <button class="nav" data-sec="festivos">Festivos</button>
@@ -260,6 +261,41 @@ dialog::backdrop{background:rgba(7,29,58,.45)}
           <thead><tr><th>Nombre</th><th>Puesto</th><th>Turno</th><th>Servicio</th><th></th></tr></thead>
           <tbody id="efBody"><tr><td colspan="5" class="empty">Cargando…</td></tr></tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- ================= COBERTURA MENSUAL ================= -->
+    <section id="secMensual" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Cobertura mensual</h1><div class="sub" id="mSub">Turnos comprometidos contra turnos cubiertos de todo el mes</div></div>
+        <span class="tag mut" id="mVivo"></span>
+      </div>
+      <div class="card filters">
+        <label class="f">Mes<input id="mMes" type="month"></label>
+        <div style="display:flex;gap:6px"><button class="btn sm" type="button" id="mAnt" aria-label="Mes anterior">◀</button><button class="btn sm" type="button" id="mHoy">Este mes</button><button class="btn sm" type="button" id="mSig" aria-label="Mes siguiente">▶</button></div>
+        <label class="f" style="flex:1 1 200px">Servicio<select id="mServ"><option value="">Todos los servicios</option></select></label>
+        <label class="chk" style="padding-bottom:14px"><input id="mHoyInc" type="checkbox"> Incluir hoy</label>
+      </div>
+      <div class="progress" id="mProg" hidden></div>
+      <div class="kpis">
+        <div class="card kpi"><span>Turnos comprometidos</span><b id="mComp">0</b><small id="mCompLbl">Requeridos del mes</small></div>
+        <div class="card kpi" style="border-top-color:var(--ok)"><span>Turnos cubiertos</span><b id="mCub" style="color:var(--ok)">0</b><small id="mCubPct"></small></div>
+        <div class="card kpi" style="border-top-color:var(--bad)"><span>Faltas</span><b id="mFal" style="color:var(--bad)">0</b><small>Turnos sin cubrir</small></div>
+        <div class="card kpi" style="border-top-color:var(--blue)"><span>Turnos adicionales</span><b id="mAdi" style="color:var(--blue)">0</b><small>Elementos de más</small></div>
+      </div>
+      <div class="cobgrid">
+        <div class="card panel">
+          <h3>Cobertura por servicio</h3>
+          <div class="tablebox"><table style="min-width:560px">
+            <thead><tr><th>Servicio</th><th style="text-align:right">Comprometidos</th><th style="text-align:right">Cubiertos</th><th style="text-align:right">Faltas</th><th style="text-align:right">Adicionales</th><th style="text-align:right">% cobertura</th></tr></thead>
+            <tbody id="mBody"><tr><td colspan="6" class="empty">Cargando…</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="card panel">
+          <h3>Gráfica de pastel</h3>
+          <div id="mPie" style="display:grid;place-items:center"></div>
+          <div id="mLeg" style="display:flex;flex-direction:column;gap:6px;font-size:14px"></div>
+        </div>
       </div>
     </section>
 
@@ -710,7 +746,7 @@ const etiquetaEmp = e => e.nombre + (e.numero ? ' · No. ' + e.numero : '') + (e
 const empPorEtiqueta = t => { t = (t || '').trim(); if (!t) return null; return empleados.find(e => etiquetaEmp(e) === t) || empleados.find(e => norm(e.nombre) === norm(t)) || undefined; };
 
 /* ---------- navegación ---------- */
-const secs = { asistencia: '#secAsistencia', nocturna: '#secNocturna', cobertura: '#secCobertura', coberturaNoche: '#secCobertura', elementos: '#secElementos', servicios: '#secServicios', celulares: '#secCelulares', borrados: '#secBorrados', ef: '#secEF', temas: '#secTemas', festivos: '#secFestivos' };
+const secs = { asistencia: '#secAsistencia', nocturna: '#secNocturna', cobertura: '#secCobertura', coberturaNoche: '#secCobertura', elementos: '#secElementos', servicios: '#secServicios', celulares: '#secCelulares', borrados: '#secBorrados', ef: '#secEF', temas: '#secTemas', festivos: '#secFestivos', mensual: '#secMensual' };
 function ir(sec) {
   Object.values(secs).forEach(s => { $(s).hidden = s !== secs[sec]; });
   $$('nav.side button.nav').forEach(b => b.setAttribute('aria-current', b.dataset.sec === sec ? 'page' : 'false'));
@@ -723,6 +759,7 @@ function ir(sec) {
   if (sec === 'ef') cargarEF();
   if (sec === 'temas') pintarTemas();
   if (sec === 'festivos') pintarFest();
+  if (sec === 'mensual') iniciarMensual();
   try { history.replaceState(null, '', '#' + sec); } catch (e) {}
 }
 $$('nav.side button.nav').forEach(b => b.onclick = () => ir(b.dataset.sec));
@@ -999,6 +1036,89 @@ $('#efPdf').onclick = async () => {
   } catch (e) { efProg('No se pudo generar el PDF: ' + e.message); }
   finally { btn.disabled = false; }
 };
+
+/* =================== COBERTURA MENSUAL =================== */
+let mCargando = false, mOtra = false;
+const mesDe = iso => iso.slice(0, 7);
+function mesMas(ym, n) { let [y, m] = ym.split('-').map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return `${y}-${String(m).padStart(2, '0')}`; }
+const NOM_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function iniciarMensual() {
+  const sel = $('#mServ'), v = sel.value;
+  sel.innerHTML = '<option value="">Todos los servicios</option>' + servicios.filter(x => x.activo).map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+  if (!$('#mMes').value) $('#mMes').value = mesDe(hoyISO());
+  cargarMensual();
+}
+function pieSVG(items) {
+  const tot = items.reduce((a, x) => a + x.v, 0), R = 70, C = 80;
+  if (!tot) return `<svg width="190" height="190" viewBox="0 0 160 160" role="img" aria-label="Sin datos"><circle cx="${C}" cy="${C}" r="${R}" fill="var(--line)"/></svg>`;
+  const vivos = items.filter(x => x.v > 0);
+  if (vivos.length === 1) return `<svg width="190" height="190" viewBox="0 0 160 160" role="img" aria-label="${esc(vivos[0].label)} 100%"><circle cx="${C}" cy="${C}" r="${R}" fill="${vivos[0].color}"><title>${esc(vivos[0].label)}: ${vivos[0].v} (100%)</title></circle></svg>`;
+  let ang = -Math.PI / 2, out = '';
+  vivos.forEach(x => {
+    const a = x.v / tot * Math.PI * 2, a2 = ang + a, large = a > Math.PI ? 1 : 0;
+    const x1 = C + R * Math.cos(ang), y1 = C + R * Math.sin(ang), x2 = C + R * Math.cos(a2), y2 = C + R * Math.sin(a2);
+    out += `<path d="M${C} ${C} L${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${x.color}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(x.label)}: ${x.v} (${(x.v / tot * 100).toFixed(1)}%)</title></path>`;
+    if (x.v / tot >= 0.07) { const mid = ang + a / 2; out += `<text x="${(C + R * 0.6 * Math.cos(mid)).toFixed(1)}" y="${(C + R * 0.6 * Math.sin(mid) + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${(x.v / tot * 100).toFixed(1)}%</text>`; }
+    ang = a2;
+  });
+  return `<svg width="190" height="190" viewBox="0 0 160 160" role="img" aria-label="Gráfica de pastel de cobertura">${out}</svg>`;
+}
+async function entradasMes(desde, hasta) {
+  const out = [];
+  for (let from = 0; from < 60000; from += 1000) {
+    const { data, error } = await sb.from('v_registros').select('fecha_hora,servicio_id,empleado_id').eq('tipo', 'Entrada')
+      .gte('fecha_hora', inicioDia(desde)).lt('fecha_hora', inicioDia(hasta)).order('fecha_hora', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) break;
+  }
+  return out;
+}
+async function cargarMensual() {
+  const ym = $('#mMes').value || mesDe(hoyISO());
+  if (mCargando) { mOtra = true; return; }
+  mCargando = true;
+  const prog = t => { const p = $('#mProg'); p.hidden = !t; p.textContent = t || ''; };
+  try {
+    prog('Calculando la cobertura del mes…');
+    const desde = ym + '-01', hasta = mesMas(ym, 1) + '-01', hoy = hoyISO();
+    const ultimo = $('#mHoyInc').checked ? hoy : sumaDias(hoy, -1);       // por defecto hasta ayer: hoy todavía no termina
+    const dias = []; for (let d = desde; d < hasta && d <= ultimo; d = sumaDias(d, 1)) dias.push(d);
+    const filtro = $('#mServ').value;
+    const lista = servicios.filter(sv => sv.activo && (!filtro || String(sv.id) === filtro));
+    const filas = new Map(lista.map(sv => [String(sv.id), { s: sv, comp: 0, cub: 0, fal: 0, adi: 0 }]));
+    let regs = [];
+    if (dias.length) regs = await entradasMes(desde, sumaDias(dias[dias.length - 1], 1));
+    const visto = new Map();                                           // día|servicio → elementos distintos que checaron entrada
+    regs.forEach(r => { const k = fDiaISO.format(new Date(r.fecha_hora)) + '|' + r.servicio_id; (visto.get(k) || visto.set(k, new Set()).get(k)).add(r.empleado_id); });
+    dias.forEach(D => { const dow = dowDe(D); filas.forEach((f, id) => {
+      const req = reqFest(f.s, D, reqDe(f.s)[dow] || 0), pres = (visto.get(D + '|' + id) || new Set()).size;
+      f.comp += req; f.cub += Math.min(pres, req); f.fal += Math.max(req - pres, 0); f.adi += Math.max(pres - req, 0);
+    }); });
+    const rows = [...filas.values()].filter(f => f.comp > 0 || f.adi > 0);
+    const T = k => rows.reduce((a, f) => a + f[k], 0), comp = T('comp'), cub = T('cub'), fal = T('fal'), adi = T('adi');
+    const pct = comp ? Math.round(cub / comp * 1000) / 10 : (adi ? 100 : 0);
+    $('#mComp').textContent = comp.toLocaleString('es-MX'); $('#mCub').textContent = cub.toLocaleString('es-MX'); $('#mFal').textContent = fal.toLocaleString('es-MX'); $('#mAdi').textContent = adi.toLocaleString('es-MX');
+    $('#mCubPct').textContent = `${pct}% de cobertura`;
+    const [y, m] = ym.split('-').map(Number), parcial = dias.length < new Date(Date.UTC(y, m, 0)).getUTCDate();
+    $('#mSub').textContent = `${NOM_MES[m - 1][0].toUpperCase() + NOM_MES[m - 1].slice(1)} ${y} · ${filtro ? nombreServ(filtro) : 'todos los servicios'} · ` + (!dias.length ? 'el mes todavía no tiene días completos' : parcial ? `del ${fechaCorta(dias[0])} al ${fechaCorta(dias[dias.length - 1])}${dias[dias.length - 1] === hoy ? '' : ' (hoy se suma mañana)'}` : 'mes completo');
+    $('#mPie').innerHTML = pieSVG([{ v: cub, color: 'var(--ok)', label: 'Cubiertos' }, { v: fal, color: 'var(--bad)', label: 'Faltas' }]);
+    const pc = v => comp ? (v / comp * 100).toFixed(1) + '%' : '—';
+    $('#mLeg').innerHTML = `<div><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--ok);margin-right:6px"></i><b>Cubiertos</b> ${cub.toLocaleString('es-MX')} · ${pc(cub)}</div>
+      <div><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--bad);margin-right:6px"></i><b>Faltas</b> ${fal.toLocaleString('es-MX')} · ${pc(fal)}</div>
+      <div class="sub" style="font-size:13px">Comprometidos: ${comp.toLocaleString('es-MX')}${adi ? ` · Adicionales (de más): ${adi.toLocaleString('es-MX')}` : ''}</div>`;
+    rows.sort((a, b) => b.fal - a.fal || a.s.nombre.localeCompare(b.s.nombre, 'es'));
+    $('#mBody').innerHTML = rows.length ? rows.map(f => { const p = f.comp ? Math.round(f.cub / f.comp * 1000) / 10 : 100; return `<tr><td><b style="font-weight:600">${esc(f.s.nombre)}</b></td><td class="mono" style="text-align:right">${f.comp.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right;color:var(--ok)">${f.cub.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right;color:${f.fal ? 'var(--bad)' : 'var(--muted)'};font-weight:${f.fal ? 700 : 400}">${f.fal.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right">${f.adi.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right">${p}%</td></tr>`; }).join('')
+      : '<tr><td colspan="6" class="empty">Sin turnos comprometidos en este periodo.</td></tr>';
+    prog(''); $('#mVivo').textContent = 'Actualizado ' + fHM.format(new Date());
+  } catch (e) { prog('No se pudo calcular la cobertura mensual: ' + e.message); }
+  finally { mCargando = false; if (mOtra) { mOtra = false; cargarMensual(); } }
+}
+$('#mMes').onchange = cargarMensual; $('#mServ').onchange = cargarMensual; $('#mHoyInc').onchange = cargarMensual;
+$('#mHoy').onclick = () => { $('#mMes').value = mesDe(hoyISO()); cargarMensual(); };
+$('#mAnt').onclick = () => { $('#mMes').value = mesMas($('#mMes').value || mesDe(hoyISO()), -1); cargarMensual(); };
+$('#mSig').onclick = () => { $('#mMes').value = mesMas($('#mMes').value || mesDe(hoyISO()), 1); cargarMensual(); };
 
 /* =================== FESTIVOS / DÍAS SIN SERVICIO =================== */
 function fvMsg(clase, t) { const m = $('#fvMsg'); m.className = 'msg ' + clase; m.textContent = t; m.hidden = !t; }
