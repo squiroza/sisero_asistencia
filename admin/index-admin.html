@@ -1,0 +1,2152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2c55">
+<title>SISERO · Administrador</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SISERO Admin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;1,700;1,800&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --navy:#0b2c55; --navy-ink:#071d3a; --blue:#2f6aa3; --blue-bg:#e3edf8; --gray:#3f444b; --gray-bg:#e6e8eb;
+  --bg:#f1f3f6; --surface:#ffffff; --ink:#141a22; --muted:#5b6470; --line:#d5dbe3; --line-2:#e4e8ee; --field:#c8d0da;
+  --ok:#1d7a4a; --ok-bg:#e1f2e8; --warn:#9a5b00; --warn-bg:#fdf0d6; --bad:#b3261e; --bad-bg:#fbe4e2;
+  --display:"Exo 2","Arial Narrow",system-ui,sans-serif; --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--navy)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.shell{display:flex;flex-wrap:wrap;min-height:100vh}
+nav.side{flex:1 1 220px;max-width:250px;background:var(--surface);border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:4px}
+nav.side .brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:0 10px 22px}
+nav.side .brand img{width:130px;height:auto}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+nav.side button.nav{all:unset;box-sizing:border-box;display:block;padding:11px 12px;border-radius:8px;color:#4a5563;font-weight:500;cursor:pointer}
+nav.side button.nav:hover{background:#eef2f7}
+nav.side button.nav[aria-current="page"]{background:var(--navy);color:#fff;font-weight:600}
+nav.side .who{margin-top:auto;padding:16px 12px 0;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+@media (max-width:760px){
+  nav.side{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line)}
+  nav.side .brand{padding:0 12px 0 0;flex-direction:row;align-items:center}
+  nav.side .brand img{width:64px}
+  nav.side .brand .eyebrow{display:none}
+  nav.side .who{margin:0 0 0 auto;padding:0;flex-direction:row;align-items:center}
+  nav.side .who span{display:none}
+}
+main{flex:999 1 560px;min-width:0;padding:30px clamp(16px,3vw,40px) 60px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-family:var(--display);font-style:italic;font-weight:800;font-size:36px;line-height:1.05;letter-spacing:-.01em}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+.sub{color:var(--muted)}
+.btn{height:44px;border-radius:10px;border:1px solid var(--field);background:var(--surface);padding:0 16px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.outline{border-color:var(--navy);color:var(--navy)}
+.btn.danger{color:var(--bad);border-color:#e7b6b2}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.sm{height:36px;padding:0 12px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.filters{padding:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+label.f input,label.f select,select.inline{height:44px;border-radius:10px;border:1px solid var(--field);background:#fff;padding:0 12px;font-size:16px;font-weight:500;color:var(--ink);width:100%}
+select.inline{height:38px;font-size:15px;width:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--field);background:#fff;font-weight:600;color:var(--gray)}
+.chips button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{padding:12px 16px}
+.stat span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.stat b{display:block;font-family:var(--display);font-style:italic;font-weight:800;font-size:32px;font-variant-numeric:tabular-nums}
+.tablebox{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.mono{font-family:var(--mono);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap;display:inline-block}
+.pill.Entrada{background:var(--blue-bg);color:var(--blue)} .pill.Salida{background:var(--gray-bg);color:var(--gray)}
+.pill.on{background:var(--ok-bg);color:var(--ok)} .pill.off{background:#ececec;color:var(--muted)}
+.tag{font-size:12.5px;font-weight:600}
+.tag.warn{color:var(--warn)} .tag.ok{color:var(--ok)} .tag.bad{color:var(--bad)} .tag.mut{color:var(--muted)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
+.chk input{width:20px;height:20px}
+th[data-ord]{cursor:pointer;-webkit-user-select:none;user-select:none;white-space:nowrap}
+th[data-ord]:hover{color:var(--navy)}
+th[data-ord][aria-sort=ascending]::after{content:' ▲';font-size:10px}
+th[data-ord][aria-sort=descending]::after{content:' ▼';font-size:10px}
+td[data-borrar],td[data-bn]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.thumb{width:44px;height:52px;border-radius:6px;background:#dfe7f1;display:grid;place-items:center;overflow:hidden;border:0;padding:0;color:var(--navy);font-size:10px;font-weight:600}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.av{width:40px;height:40px;border-radius:50%;background:#dfe7f1;color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.person{display:flex;align-items:center;gap:12px}
+.empty{padding:34px 16px;text-align:center;color:var(--muted)}
+.msg{border-radius:10px;padding:10px 14px;font-size:15px}
+.msg.ok{background:var(--ok-bg);color:var(--ok)} .msg.bad{background:var(--bad-bg);color:var(--bad)} .msg.info{background:#e8edf4;color:var(--muted)} .msg.warn{background:var(--warn-bg);color:#7a4800}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 20px 60px rgba(7,29,58,.25)}
+dialog::backdrop{background:rgba(7,29,58,.45)}
+.dlg{padding:22px;display:flex;flex-direction:column;gap:16px}
+.dlg h2{margin:0;font-family:var(--display);font-style:italic;font-weight:800;font-size:24px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid2 .full{grid-column:1/-1}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+.fotoalta{width:150px;height:180px;border-radius:12px;border:2px dashed #9aa9bb;background:#f5f7fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--navy);font-weight:600;cursor:pointer;overflow:hidden;text-align:center;font-size:14px}
+.fotoalta img{width:100%;height:100%;object-fit:cover}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#f5f7fa;border-radius:10px;padding:12px 14px}
+.switch input{width:22px;height:22px;accent-color:var(--ok)}
+.actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.login{max-width:400px;margin:8vh auto;padding:0 16px;display:flex;flex-direction:column;gap:16px}
+.login img{width:170px;align-self:center}
+.progress{font-size:14px;color:var(--muted)}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.85);display:grid;place-items:center;z-index:50;padding:20px}
+.viewer img{max-height:88vh;border-radius:10px}
+.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dias label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.dias input{width:100%;height:42px;text-align:center;border-radius:8px;border:1px solid var(--field);font:600 16px var(--mono);color:var(--ink)}
+.cob{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.cob .card{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.cob .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cob b.n{font-family:var(--display);font-style:italic;font-weight:800;font-size:26px;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:999px;background:var(--line-2);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:999px}
+.svcs{display:flex;flex-direction:column;gap:10px}
+.svc{padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.svc .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);align-items:center}
+.svc .meta b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{padding:14px 16px;border-top:4px solid var(--navy)}
+.kpi span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi b{display:block;font-family:var(--display);font-style:italic;font-weight:800;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted);font-size:13px}
+.cobgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:12px}
+@media (max-width:900px){.cobgrid{grid-template-columns:1fr}}
+.panel{padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h3{margin:0;font-family:var(--display);font-style:italic;font-weight:800;font-size:19px;color:var(--navy)}
+.hbars{display:flex;flex-direction:column;gap:10px}
+.hb{display:grid;grid-template-columns:minmax(90px,190px) minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:14px}
+.hb .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .tr{height:18px;background:var(--line-2);border-radius:4px;display:flex;overflow:hidden}
+.hb .tr i{display:block;height:100%}
+.hb .ct{font-family:var(--mono);font-size:13px;text-align:right}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.donut{display:grid;place-items:center;position:relative}
+.donut b{position:absolute;font-family:var(--display);font-style:italic;font-weight:800;font-size:34px}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.cnt div{background:#f5f7fa;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.cnt b{font-family:var(--mono);font-size:18px}
+.yn{font-weight:700;font-size:13px}
+.yn.si{color:var(--ok)} .yn.no{color:var(--bad)}
+</style>
+</head>
+<body>
+
+<section id="vLogin" class="login" hidden>
+  <img src="../assets/sisero-logo.png" alt="SISERO">
+  <div style="text-align:center" class="eyebrow">Panel de administrador</div>
+  <form id="fLogin" class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px" novalidate>
+    <label class="f">Correo<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label class="f">Contraseña<input id="lPass" type="password" autocomplete="current-password" required></label>
+    <div id="lMsg" class="msg bad" hidden></div>
+    <button class="btn primary" id="lBtn" type="submit" style="justify-content:center;height:48px">Entrar</button>
+    <button class="btn" id="lAlta" type="button" style="justify-content:center;border:0;color:var(--blue)">Primera vez: crear mi acceso</button>
+  </form>
+</section>
+
+<section id="vNoAdmin" class="login" hidden>
+  <img src="../assets/sisero-logo.png" alt="SISERO">
+  <div class="msg warn">La cuenta <b id="naEmail"></b> no es administrador. Agrégala en la tabla <b>administradores</b> de Supabase o entra con otra cuenta.</div>
+  <button class="btn" id="naSalir" type="button" style="justify-content:center">Salir</button>
+</section>
+
+<div class="shell" id="vApp" hidden>
+  <nav class="side">
+    <div class="brand"><img src="../assets/sisero-logo.png" alt="SISERO"><span class="eyebrow">Control de asistencia</span></div>
+    <button class="nav" data-sec="asistencia" aria-current="page">Asistencia</button>
+    <button class="nav" data-sec="nocturna">Asistencia nocturna</button>
+    <button class="nav" data-sec="cobertura">Cobertura</button>
+    <button class="nav" data-sec="coberturaNoche">Cobertura nocturna</button>
+    <button class="nav" data-sec="mensual">Cobertura mensual</button>
+    <button class="nav" data-sec="elementos">Elementos</button>
+    <button class="nav" data-sec="ef">EF</button>
+    <button class="nav" data-sec="festivos">Festivos</button>
+    <button class="nav" data-sec="servicios">Servicios</button>
+    <button class="nav" data-sec="celulares">Celulares</button>
+    <button class="nav" data-sec="borrados">Borrados</button>
+    <button class="nav" data-sec="temas">Temas</button>
+    <div class="who"><span id="whoEmail"></span><button class="btn sm outline" id="instalar" type="button" hidden>Instalar app</button><button class="btn sm" id="salir" type="button">Salir</button></div>
+  </nav>
+
+  <main>
+    <!-- ================= ASISTENCIA ================= -->
+    <section id="secAsistencia" style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Asistencia</h1><div class="sub">Registros en vivo · elige el periodo y descarga el reporte</div></div>
+        <span class="tag mut" id="aVivo"></span>
+      </div>
+      <div class="card filters">
+        <div style="display:flex;flex-direction:column;gap:6px"><span class="eyebrow" style="font-size:13px;letter-spacing:0;text-transform:none">Periodo</span>
+          <div class="chips" id="aChips">
+            <button type="button" data-r="hoy" aria-pressed="true">Hoy</button>
+            <button type="button" data-r="semana" aria-pressed="false">Esta semana</button>
+            <button type="button" data-r="mes" aria-pressed="false">Este mes</button>
+            <button type="button" data-r="otro" aria-pressed="false">Otro rango</button>
+          </div>
+        </div>
+        <label class="f">Desde<input id="aDesde" type="date"></label>
+        <label class="f">Hasta<input id="aHasta" type="date"></label>
+        <label class="f" style="flex:1 1 180px">Servicio<select id="aServ"><option value="">Todos los servicios</option></select></label>
+        <label class="f" style="flex:1 1 220px">Elemento<input id="aEmp" type="text" list="dlEmp" placeholder="Todos · escribe o elige un nombre" autocomplete="off"></label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn outline" id="aExcel" type="button">Excel con fotos</button>
+          <button class="btn primary" id="aPdf" type="button">Reporte PDF</button>
+        </div>
+      </div>
+      <div class="progress" id="aProg" hidden></div>
+      <div class="stats">
+        <div class="card stat"><span>Entradas</span><b id="sEnt" style="color:var(--blue)">0</b></div>
+        <div class="card stat"><span>Salidas</span><b id="sSal" style="color:var(--gray)">0</b></div>
+        <div class="card stat"><span>Coberturas</span><b id="sCub" style="color:var(--warn)">0</b></div>
+        <div class="card stat"><span>Fuera de zona</span><b id="sFue" style="color:var(--bad)">0</b></div>
+      </div>
+      <div id="cobBox" style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-family:var(--display);font-style:italic;font-weight:800;font-size:20px">Cobertura de hoy</b><span class="sub" style="font-size:13px">Elementos distintos que checaron entrada hoy contra los requeridos del día</span></div>
+        <div class="cob" id="cobLista"></div>
+      </div>
+      <div class="card filters" id="aFiltros2">
+        <label class="f" style="flex:1 1 130px">Tipo<select id="aTipo"><option value="">Todos</option><option>Entrada</option><option>Salida</option></select></label>
+        <label class="f" style="flex:1 1 140px">Turno<select id="aTurno"><option value="">Todos</option><option>12x12 D</option><option>12x12 N</option><option>24x24 A</option><option>24x24 B</option><option>24x24</option><option>12x24</option><option>12x36</option><option value="__sin">Sin turno</option></select></label>
+        <label class="f" style="flex:1 1 170px">Puesto<select id="aPuesto"><option value="">Todos</option></select></label>
+        <label class="f" style="flex:1 1 170px">Ubicación<select id="aUbic"><option value="">Todas</option><option value="en">En servicio</option><option value="fuera">Fuera de zona</option><option value="sin">Sin GPS</option></select></label>
+        <label class="chk" style="padding-bottom:14px"><input id="aCub" type="checkbox"> Solo coberturas</label>
+        <button class="btn sm" type="button" id="aLimpiar">Limpiar filtros</button>
+        <span class="sub" id="aCuenta" style="padding-bottom:14px"></span>
+      </div>
+      <div class="card tablebox">
+        <table style="min-width:980px">
+          <thead><tr><th>Foto</th><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Turno</th><th>Elemento</th><th>Puesto</th><th>Servicio</th><th>Ubicación</th></tr></thead>
+          <tbody id="aBody"><tr><td colspan="9" class="empty">Cargando registros…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= EF (plantilla de fuerza) ================= -->
+    <section id="secEF" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>EF · Estado de fuerza</h1><div class="sub" id="efSub">Plantilla por servicio</div></div>
+        <div style="display:flex;gap:12px;align-items:stretch;flex-wrap:wrap">
+          <div class="card kpi" style="border-top-color:var(--ok);min-width:120px"><span>Activos</span><b id="efAct" style="color:var(--ok)">0</b></div>
+          <div class="card kpi" style="border-top-color:var(--bad);min-width:120px"><span>Vacantes</span><b id="efVac" style="color:var(--bad)">0</b></div>
+          <div style="display:flex;gap:8px;align-self:center;flex-wrap:wrap"><button class="btn outline" id="efPdf" type="button">Descargar PDF</button><button class="btn outline" id="efXls" type="button">Descargar Excel</button><button class="btn primary" id="efNuevo" type="button">+ Agregar</button></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <label class="f" style="flex:2 1 220px"><input id="efQ" type="search" placeholder="Buscar por nombre o puesto"></label>
+        <label class="f" style="flex:1 1 200px"><select id="efServ"><option value="">Todos los servicios</option></select></label>
+        <label class="f" style="flex:1 1 150px"><select id="efTurno"><option value="">Todos los turnos</option><option>24x24 A</option><option>24x24 B</option><option>12x12 D</option><option>12x12 N</option><option>12x36</option><option>12x24</option></select></label>
+        <label class="f" style="flex:1 1 150px"><select id="efEst"><option value="">Activos y vacantes</option><option value="act">Solo activos</option><option value="vac">Solo vacantes</option></select></label>
+      </div>
+      <div id="efProg" class="msg info" hidden></div>
+      <div class="card tablebox">
+        <table style="min-width:760px">
+          <thead><tr><th>Nombre</th><th>Puesto</th><th>Turno</th><th>Servicio</th><th></th></tr></thead>
+          <tbody id="efBody"><tr><td colspan="5" class="empty">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= COBERTURA MENSUAL ================= -->
+    <section id="secMensual" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Cobertura mensual</h1><div class="sub" id="mSub">Turnos comprometidos contra turnos cubiertos de todo el mes</div></div>
+        <span class="tag mut" id="mVivo"></span>
+      </div>
+      <div class="card filters">
+        <label class="f">Mes<input id="mMes" type="month"></label>
+        <div style="display:flex;gap:6px"><button class="btn sm" type="button" id="mAnt" aria-label="Mes anterior">◀</button><button class="btn sm" type="button" id="mHoy">Este mes</button><button class="btn sm" type="button" id="mSig" aria-label="Mes siguiente">▶</button></div>
+        <label class="f" style="flex:1 1 200px">Servicio<select id="mServ"><option value="">Todos los servicios</option></select></label>
+        <label class="chk" style="padding-bottom:14px"><input id="mHoyInc" type="checkbox"> Incluir hoy</label>
+      </div>
+      <div class="progress" id="mProg" hidden></div>
+      <div class="kpis">
+        <div class="card kpi"><span>Turnos comprometidos</span><b id="mComp">0</b><small id="mCompLbl">Requeridos del mes</small></div>
+        <div class="card kpi" style="border-top-color:var(--ok)"><span>Turnos cubiertos</span><b id="mCub" style="color:var(--ok)">0</b><small id="mCubPct"></small></div>
+        <div class="card kpi" style="border-top-color:var(--bad)"><span>Faltas</span><b id="mFal" style="color:var(--bad)">0</b><small>Turnos sin cubrir</small></div>
+        <div class="card kpi" style="border-top-color:var(--blue)"><span>Turnos adicionales</span><b id="mAdi" style="color:var(--blue)">0</b><small>Elementos de más</small></div>
+      </div>
+      <div class="cobgrid">
+        <div class="card panel">
+          <h3>Cobertura por servicio</h3>
+          <div class="tablebox"><table style="min-width:560px">
+            <thead><tr><th>Servicio</th><th style="text-align:right">Comprometidos</th><th style="text-align:right">Cubiertos</th><th style="text-align:right">Faltas</th><th style="text-align:right">Adicionales</th><th style="text-align:right">% cobertura</th></tr></thead>
+            <tbody id="mBody"><tr><td colspan="6" class="empty">Cargando…</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="card panel">
+          <h3>Gráfica de pastel</h3>
+          <div id="mPie" style="display:grid;place-items:center"></div>
+          <div id="mLeg" style="display:flex;flex-direction:column;gap:6px;font-size:14px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FESTIVOS / DÍAS SIN SERVICIO ================= -->
+    <section id="secFestivos" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Festivos</h1><div class="sub">Por cada servicio indica cuántos guardias SÍ trabajan en el día festivo (0 = descansan todos). La cobertura de esa fecha se calcula con ese número, sin tocar los días normales de la semana.</div></div>
+        <button class="btn primary" id="fvNuevo" type="button">+ Agregar festivo</button>
+      </div>
+      <div id="fvMsg" class="msg" hidden></div>
+      <div class="card tablebox">
+        <table style="min-width:640px">
+          <thead><tr><th>Fecha</th><th>Servicios y guardias que trabajan</th><th>Motivo</th><th></th></tr></thead>
+          <tbody id="fvBody"><tr><td colspan="4" class="empty">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= TEMAS ================= -->
+    <section id="secTemas" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Temas</h1><div class="sub">Elige la decoración de la temporada. Se aplica en el checador de todos los celulares y en este panel.</div></div>
+        <span class="tag mut" id="tmActual"></span>
+      </div>
+      <div id="tmMsg" class="msg" hidden></div>
+      <div id="tmLista" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px"></div>
+    </section>
+
+    <!-- ================= BORRADOS ================= -->
+    <section id="secBorrados" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Registros borrados</h1><div class="sub">Copia de lo que se borró de Asistencia · puedes restaurarlo</div></div>
+        <span class="tag mut" id="bVivo"></span>
+      </div>
+      <div class="card filters">
+        <label class="f">Borrados en<select id="bDias"><option value="1">Últimas 24 horas</option><option value="7" selected>Últimos 7 días</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option></select></label>
+        <button class="btn outline" id="bRecargar" type="button">Actualizar</button>
+      </div>
+      <div class="card tablebox">
+        <table style="min-width:980px">
+          <thead><tr><th>Foto</th><th>Registro</th><th>Tipo</th><th>Turno</th><th>Elemento</th><th>Servicio</th><th>Borrado</th><th></th></tr></thead>
+          <tbody id="bBody"><tr><td colspan="8" class="empty">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= NOCTURNA ================= -->
+    <section id="secNocturna" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Asistencia nocturna</h1><div class="sub" id="nSub">Servicios con turno de noche</div></div>
+        <span class="tag mut" id="nVivo"></span>
+      </div>
+      <div class="card filters">
+        <label class="f">Noche del día<input id="nFecha" type="date"></label>
+        <div style="display:flex;gap:6px"><button class="btn sm" type="button" id="nAnt" aria-label="Noche anterior">◀</button><button class="btn sm" type="button" id="nHoy">Esta noche</button><button class="btn sm" type="button" id="nSig" aria-label="Noche siguiente">▶</button></div>
+        <label class="f" style="flex:1 1 220px">Servicio<select id="nServ"></select></label>
+        <button class="btn primary" id="nPdf" type="button">Reporte PDF con fotos</button>
+      </div>
+      <div class="progress" id="nProg" hidden></div>
+      <div class="kpis">
+        <div class="card kpi"><span>Requeridos de noche</span><b id="nReq">0</b></div>
+        <div class="card kpi" style="border-top-color:var(--ok)"><span>Presentes</span><b id="nPre" style="color:var(--ok)">0</b></div>
+        <div class="card kpi" style="border-top-color:var(--bad)"><span>Faltan</span><b id="nFal" style="color:var(--bad)">0</b></div>
+        <div class="card kpi" style="border-top-color:var(--blue)"><span>Siguen en turno</span><b id="nTur" style="color:var(--blue)">0</b></div>
+      </div>
+      <div id="nLista" style="display:flex;flex-direction:column;gap:14px"></div>
+    </section>
+
+    <!-- ================= COBERTURA ================= -->
+    <section id="secCobertura" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1 id="kTitulo">Cobertura</h1><div class="sub" id="kSub">Turnos comprometidos contra elementos que checaron entrada en el día</div></div>
+        <span class="tag mut" id="kVivo"></span>
+      </div>
+      <div class="card filters">
+        <label class="f"><span id="kFechaLbl">Día</span><input id="kFecha" type="date"></label>
+        <div style="display:flex;gap:6px"><button class="btn sm" type="button" id="kAnt" aria-label="Día anterior">◀</button><button class="btn sm" type="button" id="kHoy">Hoy</button><button class="btn sm" type="button" id="kSig" aria-label="Día siguiente">▶</button></div>
+        <label class="f" style="flex:1 1 200px">Servicio<select id="kServ"><option value="">Todos los servicios</option></select></label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn outline" id="kInc" type="button">+ Registrar incidencia</button>
+          <button class="btn primary" id="kPdf" type="button">Descargar PDF</button>
+        </div>
+      </div>
+      <div class="progress" id="kProg" hidden></div>
+      <div class="kpis">
+        <div class="card kpi"><span>Turnos comprometidos</span><b id="kComp">0</b><small id="kCompLbl">Requeridos del día</small></div>
+        <div class="card kpi" style="border-top-color:var(--ok)"><span>Turnos cubiertos</span><b id="kCub" style="color:var(--ok)">0</b><small id="kCubPct"></small></div>
+        <div class="card kpi" style="border-top-color:var(--bad)"><span>Faltas</span><b id="kFal" style="color:var(--bad)">0</b><small>Turnos sin cubrir</small></div>
+        <div class="card kpi" style="border-top-color:var(--blue)"><span>Turnos adicionales</span><b id="kAdi" style="color:var(--blue)">0</b><small>Elementos de más</small></div>
+      </div>
+      <div class="cobgrid">
+        <div class="card panel">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3>Cobertura por servicio</h3>
+            <div class="leg"><span><i style="background:var(--ok)"></i>Cubiertos</span><span><i style="background:var(--bad)"></i>Faltas</span><span><i style="background:var(--blue)"></i>Adicionales</span></div></div>
+          <div class="hbars" id="kBars"></div>
+        </div>
+        <div class="card panel">
+          <h3>% de cobertura</h3>
+          <div class="donut" id="kDonut"></div>
+          <div class="leg" style="justify-content:center"><span><i style="background:var(--ok)"></i>Cubiertos</span><span><i style="background:var(--bad)"></i>Faltas</span></div>
+        </div>
+      </div>
+      <div class="card panel">
+        <h3>Incidencias</h3>
+        <div class="tablebox"><table style="min-width:900px">
+          <thead><tr><th>Incidencia</th><th>Servicio</th><th>Nombre</th><th>Puesto</th><th>Motivo</th><th>¿Se cubre?</th><th>¿Quién cubre?</th><th>¿Se paga TE?</th><th></th></tr></thead>
+          <tbody id="kIncBody"></tbody>
+        </table></div>
+      </div>
+      <div class="cobgrid">
+        <div class="card panel">
+          <h3>Cubre incidencias</h3>
+          <div class="tablebox"><table style="min-width:520px">
+            <thead><tr><th>Nombre</th><th>Servicio</th><th>Cubre</th><th>Estatus</th></tr></thead>
+            <tbody id="kCubreBody"></tbody>
+          </table></div>
+        </div>
+        <div class="card panel">
+          <h3>Incidencias en general</h3>
+          <div class="cnt" id="kCnt"></div>
+        </div>
+      </div>
+      <div class="cobgrid">
+        <div class="card panel">
+          <h3>Tiempo de cobertura</h3>
+          <div class="sub" style="font-size:13px;margin-top:-6px">Hora en que el servicio completó a sus elementos requeridos</div>
+          <div class="tablebox"><table style="min-width:480px">
+            <thead><tr><th>Servicio</th><th>Elementos</th><th>Cubierto a las</th></tr></thead>
+            <tbody id="kTiempoBody"></tbody>
+          </table></div>
+        </div>
+        <div class="card panel">
+          <h3>Guardias armados</h3>
+          <div class="tablebox"><table>
+            <thead><tr><th>Servicio</th><th>Nombre</th><th>Portación</th></tr></thead>
+            <tbody id="kArmBody"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ELEMENTOS ================= -->
+    <section id="secElementos" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Elementos</h1><div class="sub" id="eSub"></div></div>
+        <button class="btn primary" id="eNuevo" type="button">+ Dar de alta elemento</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <label class="f" style="flex:2 1 260px"><span class="sr" hidden>Buscar</span><input id="eQ" type="search" placeholder="Buscar por nombre o número"></label>
+        <label class="f" style="flex:1 1 200px"><select id="eServ"><option value="">Todos los servicios</option></select></label>
+        <label class="f" style="flex:1 1 170px"><select id="ePuesto"><option value="">Todos los puestos</option></select></label>
+        <label class="f" style="flex:1 1 150px"><select id="eTurno"><option value="">Todos los turnos</option><option>24x24 A</option><option>24x24 B</option><option>24x24</option><option>12x12 D</option><option>12x12 N</option><option>12x24</option><option>12x36</option><option value="__sin">Sin turno fijo</option></select></label>
+        <label class="f" style="flex:0 1 170px"><select id="eEst"><option value="1">Solo activos</option><option value="">Activos y bajas</option></select></label>
+      </div>
+      <div class="card tablebox">
+        <table style="min-width:760px">
+          <thead id="eHead"><tr><th data-ord="nombre">Elemento</th><th data-ord="numero">No.</th><th data-ord="puesto">Puesto</th><th data-ord="servicio">Servicio base</th><th data-ord="turno">Turno</th><th data-ord="telefono">Teléfono</th><th data-ord="estado">Estado</th><th></th></tr></thead>
+          <tbody id="eBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= SERVICIOS ================= -->
+    <section id="secServicios" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Servicios</h1><div class="sub">Primero das de alta el servicio. Después le asignas elementos (servicio base) y un celular.</div></div>
+        <button class="btn primary" id="sNuevo" type="button">+ Dar de alta servicio</button>
+      </div>
+      <div class="svcs" id="sLista"></div>
+    </section>
+
+    <!-- ================= CELULARES ================= -->
+    <section id="secCelulares" hidden style="display:flex;flex-direction:column;gap:18px">
+      <div class="head">
+        <div><h1>Celulares</h1><div class="sub" style="max-width:75ch">Cada celular entra una sola vez con su correo. El servicio que le asignes aquí es el que queda en todos los registros hechos desde ese celular.</div></div>
+      </div>
+      <form class="card filters" id="cForm" novalidate>
+        <label class="f" style="flex:2 1 240px">Correo del celular<input id="cEmail" type="email" placeholder="correo@gmail.com"></label>
+        <label class="f" style="flex:1 1 200px">Servicio<select id="cServ"></select></label>
+        <label class="f" style="flex:1 1 180px">Descripción (opcional)<input id="cDesc" type="text" placeholder="Ej. Samsung A15 caseta"></label>
+        <button class="btn primary" type="submit">Agregar celular</button>
+      </form>
+      <div id="cMsg" class="msg" hidden></div>
+      <div class="card tablebox">
+        <table style="min-width:760px">
+          <thead><tr><th>Celular (correo)</th><th>Servicio asignado</th><th>Descripción</th><th>Último registro</th><th>Activo</th><th></th></tr></thead>
+          <tbody id="cBody"></tbody>
+        </table>
+      </div>
+      <div class="msg info">Para que un celular nuevo funcione: 1) agrégalo aquí con su correo; 2) en el celular abre el checador, toca <b>“Primera vez en este celular: crear acceso”</b> y escribe ese mismo correo y una contraseña.</div>
+    </section>
+  </main>
+</div>
+
+<!-- Diálogo: elemento -->
+<dialog id="dElem">
+  <form class="dlg" id="fElem" method="dialog" novalidate>
+    <h2 id="feTitulo">Dar de alta elemento</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:20px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label class="fotoalta" id="feFotoBox" for="feFoto">Subir o tomar foto</label>
+        <input id="feFoto" type="file" accept="image/*" hidden>
+        <span class="sub" style="font-size:13px;max-width:150px">Se muestra al guardia al checar.</span>
+      </div>
+      <div class="grid2" style="flex:1 1 300px">
+        <label class="f full">Nombre completo<input id="feNombre" type="text" required></label>
+        <label class="f">No. de empleado<input id="feNumero" type="text"></label>
+        <label class="f">Teléfono<input id="feTel" type="tel"></label>
+        <label class="f">Puesto<input id="fePuesto" type="text" list="dlPuestos" required></label>
+        <label class="f">Servicio base<select id="feServ"></select></label>
+        <label class="f">Turno<select id="feTurno"><option value="">Sin turno fijo (12x12 por hora)</option><option>12x12 D</option><option>12x12 N</option><option>24x24 A</option><option>24x24 B</option><option>24x24</option><option>12x24</option><option>12x36</option></select></label>
+        <label class="switch full"><span><b style="display:block">Portación de arma</b><span class="sub" style="font-size:14px">Aparece en “Guardias armados” del reporte de cobertura.</span></span><input id="fePort" type="checkbox"></label>
+        <label class="switch full"><span><b style="display:block">Activo</b><span class="sub" style="font-size:14px">Si lo das de baja, deja de aparecer en el checador. Su historial se conserva.</span></span><input id="feActivo" type="checkbox" checked></label>
+      </div>
+    </div>
+    <div id="feMsg" class="msg bad" hidden></div>
+    <div class="actions"><button class="btn" type="button" id="feCancel">Cancelar</button><button class="btn primary" type="submit" id="feGuardar">Guardar elemento</button></div>
+  </form>
+</dialog>
+<datalist id="dlPuestos"><option value="Guardia"><option value="Guardia armado"><option value="Jefe de turno"><option value="Jefe de Servicio"><option value="Coordinador"><option value="Coordinadora"><option value="Supervisor"><option value="Escolta"><option value="Monitorista"></datalist>
+
+<!-- Diálogo: día sin servicio -->
+<dialog id="dFv">
+  <form class="dlg" id="fFv" method="dialog" novalidate>
+    <h2>Agregar festivo</h2>
+    <div class="grid2">
+      <label class="f">Fecha<input id="fvDesde" type="date" required></label>
+      <label class="f">Hasta (opcional, si son varios días)<input id="fvHasta" type="date"></label>
+      <div class="f full" style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:600;color:var(--muted)">Servicios con festivo · guardias que SÍ trabajan</span>
+        <label class="chk"><input type="checkbox" id="fvTodos"> <b>Marcar todos los servicios</b></label>
+        <div id="fvServs" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px"></div>
+        <span class="sub" style="font-size:13px">Marca el servicio y escribe cuántos guardias trabajan ese día: <b>0</b> si descansan todos (ej. Cemex), <b>6</b> si de 9 solo trabajan 6. Los servicios que no marques abren normal.</span>
+      </div>
+      <label class="f full">Motivo<input id="fvMotivo" type="text" list="dlMotivos" placeholder="Ej. Día de Muertos"></label>
+      <datalist id="dlMotivos"><option value="Día de Muertos"><option value="Navidad"><option value="Año Nuevo"><option value="Día de la Independencia"><option value="Revolución"><option value="Batalla de Puebla"><option value="Cierre del cliente"></datalist>
+    </div>
+    <div id="fvMsg2" class="msg bad" hidden></div>
+    <div class="actions"><button class="btn" type="button" id="fvCancel">Cancelar</button><button class="btn primary" type="submit" id="fvGuardar">Guardar</button></div>
+  </form>
+</dialog>
+
+<!-- Diálogo: posición de la plantilla EF -->
+<dialog id="dEF">
+  <form class="dlg" id="fEF" method="dialog" novalidate>
+    <h2 id="efTitulo">Agregar a la plantilla</h2>
+    <div class="grid2">
+      <label class="f full">Nombre<select id="efNombre"></select></label>
+      <label class="f">Puesto<input id="efPuesto" type="text" list="dlPuestos" required></label>
+      <label class="f">Turno<select id="efTurnoF"><option value="">Selecciona…</option><option>24x24 A</option><option>24x24 B</option><option>12x12 D</option><option>12x12 N</option><option>12x36</option><option>12x24</option></select></label>
+      <label class="f full">Servicio<select id="efServF"></select></label>
+    </div>
+    <div id="efMsg" class="msg bad" hidden></div>
+    <div class="actions"><button class="btn" type="button" id="efCancel">Cancelar</button><button class="btn" type="button" id="efOtro">Guardar y agregar otro</button><button class="btn primary" type="submit" id="efGuardar">Guardar</button></div>
+  </form>
+</dialog>
+
+<!-- Diálogo oculto: editar / borrar un registro de asistencia -->
+<dialog id="dReg">
+  <form class="dlg" id="fReg" method="dialog" novalidate>
+    <h2>Editar registro</h2>
+    <div class="sub" id="rgQuien" style="margin-top:-6px"></div>
+    <div class="grid2">
+      <label class="f">Tipo<select id="rgTipo"><option>Entrada</option><option>Salida</option></select></label>
+      <label class="f">Turno<select id="rgTurno"><option value="">Sin turno</option><option>12x12 D</option><option>12x12 N</option><option>24x24 A</option><option>24x24 B</option><option>24x24</option><option>12x24</option><option>12x36</option></select></label>
+      <label class="f full">Servicio donde queda el registro<select id="rgServ"></select></label>
+      <label class="f full">Fecha y hora<input id="rgFecha" type="datetime-local" required></label>
+    </div>
+    <div id="rgMsg" class="msg bad" hidden></div>
+    <div class="actions" style="justify-content:space-between">
+      <button class="btn" type="button" id="rgBorrar" style="color:var(--bad)">Borrar</button>
+      <span style="display:flex;gap:8px"><button class="btn" type="button" id="rgCancel">Cancelar</button><button class="btn primary" type="submit" id="rgGuardar">Guardar cambios</button></span>
+    </div>
+  </form>
+</dialog>
+
+<!-- Diálogo: servicio -->
+<dialog id="dServ">
+  <form class="dlg" id="fServ" method="dialog" novalidate>
+    <h2 id="fsTitulo">Dar de alta servicio</h2>
+    <div class="grid2">
+      <label class="f full">Nombre del servicio<input id="fsNombre" type="text" required placeholder="Ej. Cemex Minas"></label>
+      <label class="f">Cliente<input id="fsCliente" type="text"></label>
+      <label class="f">Dirección<input id="fsDir" type="text"></label>
+      <label class="f full">Ubicación GPS (latitud, longitud)<input id="fsCoord" type="text" placeholder="19.4326, -99.1332" inputmode="decimal"></label>
+      <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn outline sm" type="button" id="fsAqui">Usar mi ubicación actual</button>
+        <a id="fsMapa" href="#" target="_blank" rel="noopener" hidden>Ver en Google Maps</a>
+        <span class="sub" style="font-size:13px">O pega las coordenadas desde Google Maps (clic derecho sobre el punto).</span>
+      </div>
+      <label class="f">Radio permitido (metros)<input id="fsRadio" type="number" min="20" max="5000" value="150"></label>
+      <div class="f full" style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--muted)">Elementos requeridos por día (0 = no abre)</span>
+        <div class="dias" id="fsDias">
+          <label>L<input type="number" min="0" inputmode="numeric" aria-label="Lunes"></label><label>M<input type="number" min="0" inputmode="numeric" aria-label="Martes"></label><label>Mi<input type="number" min="0" inputmode="numeric" aria-label="Miércoles"></label><label>J<input type="number" min="0" inputmode="numeric" aria-label="Jueves"></label><label>V<input type="number" min="0" inputmode="numeric" aria-label="Viernes"></label><label>S<input type="number" min="0" inputmode="numeric" aria-label="Sábado"></label><label>D<input type="number" min="0" inputmode="numeric" aria-label="Domingo"></label>
+        </div>
+        <span class="sub" style="font-size:13px">Escribe el primero y toca “Copiar a todos”, luego ajusta los días distintos.</span>
+        <button class="btn sm" type="button" id="fsCopiar" style="align-self:flex-start">Copiar a todos</button>
+      </div>
+      <label class="switch full"><span><b style="display:block">Servicio con turno nocturno</b><span class="sub" style="font-size:14px">Aparece en la pestaña “Asistencia nocturna”.</span></span><input id="fsNoct" type="checkbox"></label>
+      <div class="f full" id="fsNocheBox" hidden style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--muted)">Elementos requeridos de NOCHE por día</span>
+        <div class="dias" id="fsNoche">
+          <label>L<input type="number" min="0" inputmode="numeric" aria-label="Lunes noche"></label><label>M<input type="number" min="0" inputmode="numeric" aria-label="Martes noche"></label><label>Mi<input type="number" min="0" inputmode="numeric" aria-label="Miércoles noche"></label><label>J<input type="number" min="0" inputmode="numeric" aria-label="Jueves noche"></label><label>V<input type="number" min="0" inputmode="numeric" aria-label="Viernes noche"></label><label>S<input type="number" min="0" inputmode="numeric" aria-label="Sábado noche"></label><label>D<input type="number" min="0" inputmode="numeric" aria-label="Domingo noche"></label>
+        </div>
+        <button class="btn sm" type="button" id="fsCopiarN" style="align-self:flex-start">Copiar a todos</button>
+      </div>
+      <label class="switch full"><span><b style="display:block">Activo</b><span class="sub" style="font-size:14px">Un servicio inactivo no aparece para asignar.</span></span><input id="fsActivo" type="checkbox" checked></label>
+    </div>
+    <div id="fsMsg" class="msg bad" hidden></div>
+    <div class="actions"><button class="btn" type="button" id="fsCancel">Cancelar</button><button class="btn primary" type="submit">Guardar servicio</button></div>
+  </form>
+</dialog>
+
+<!-- Diálogo: incidencia -->
+<dialog id="dInc">
+  <form class="dlg" id="fInc" method="dialog" novalidate>
+    <h2 id="fiTitulo">Registrar incidencia</h2>
+    <div class="grid2">
+      <label class="f">Fecha<input id="fiFecha" type="date" required></label>
+      <label class="f">Incidencia<select id="fiTipo"><option>Falta</option><option>Incapacidad</option><option>Vacaciones</option><option>Vacante</option><option>Movimiento operativo</option><option>Otro</option></select></label>
+      <label class="f full">Servicio<select id="fiServ"></select></label>
+      <label class="f full" id="fiEmpBox">Elemento que falta<input id="fiEmp" type="text" list="dlEmp" placeholder="Escribe el nombre y elígelo de la lista" autocomplete="off"></label>
+      <label class="f full">Motivo<input id="fiMotivo" type="text" placeholder="Ej. Enfermedad, asunto familiar, no se presentó"></label>
+      <label class="switch full"><span><b style="display:block">¿Se cubre?</b><span class="sub" style="font-size:14px">Otro elemento cubrió el turno.</span></span><input id="fiCubre" type="checkbox"></label>
+      <label class="f full" id="fiQuienBox" hidden>¿Quién cubre?<input id="fiQuien" type="text" list="dlEmp" placeholder="Escribe el nombre y elígelo de la lista" autocomplete="off"></label>
+      <label class="switch full" id="fiNocheBox" hidden><span><b style="display:block">Turno de noche</b><span class="sub" style="font-size:14px">Aparece en “Cobertura nocturna”.</span></span><input id="fiNoche" type="checkbox"></label>
+      <label class="switch full"><span><b style="display:block">¿Se paga tiempo extra?</b><span class="sub" style="font-size:14px">Cuenta en “Tiempos extras”.</span></span><input id="fiTE" type="checkbox"></label>
+      <label class="f full">Notas (opcional)<input id="fiNotas" type="text"></label>
+    </div>
+    <div id="fiMsg" class="msg bad" hidden></div>
+    <div class="actions"><button class="btn danger" type="button" id="fiBorrar" hidden style="margin-right:auto">Borrar</button><button class="btn" type="button" id="fiCancel">Cancelar</button><button class="btn primary" type="submit" id="fiGuardar">Guardar incidencia</button></div>
+  </form>
+</dialog>
+<datalist id="dlEmp"></datalist>
+
+<div class="viewer" id="viewer" hidden><img id="viewerImg" alt="Foto"></div>
+
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script src="../config.js"></script>
+<script src="../temas.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+(() => {
+const CFG = window.SISERO_CONFIG || {};
+const TZ = CFG.ZONA_HORARIA || 'America/Mexico_City';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+if (!CFG.SUPABASE_URL || CFG.SUPABASE_URL.includes('TU-PROYECTO')) { document.body.innerHTML = '<div style="padding:40px;font-family:system-ui"><h2>Falta configurar</h2><p>Escribe los datos de Supabase en el archivo <b>config.js</b>.</p></div>'; return; }
+const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+if (window.SISERO_TEMA) SISERO_TEMA.sincronizar(sb);
+
+/* ---------- utilidades ---------- */
+const fHora = new Intl.DateTimeFormat('es-MX', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const fHM = new Intl.DateTimeFormat('es-MX', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
+const fFecha = new Intl.DateTimeFormat('es-MX', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' });
+const fDiaISO = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const fGen = new Intl.DateTimeFormat('es-MX', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+const hoyISO = () => fDiaISO.format(new Date());
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const ini = n => (n || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const fechaCorta = iso => iso.split('-').reverse().join('/');
+const durTxt = m => m == null ? '—' : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const distTxt = d => d == null ? '' : d >= 1000 ? (d / 1000).toFixed(1) + ' km' : d + ' m';
+// Desfase horario de la zona para una fecha (ej. "-06:00")
+function offset(isoDay) {
+  try {
+    const p = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'longOffset' }).formatToParts(new Date(isoDay + 'T12:00:00Z')).find(x => x.type === 'timeZoneName').value;
+    const m = p.match(/GMT([+-]\d{2}):?(\d{2})?/); return m ? `${m[1]}:${m[2] || '00'}` : '+00:00';
+  } catch (e) { return '-06:00'; }
+}
+const inicioDia = d => `${d}T00:00:00${offset(d)}`;
+function sumaDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function descargar(blob, nombre) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '_');
+
+/* ---------- fotos ---------- */
+const urlCache = new Map();
+async function urlsFirmadas(paths) {
+  const faltan = [...new Set(paths.filter(p => p && !urlCache.has(p)))];
+  for (let i = 0; i < faltan.length; i += 100) {
+    const { data } = await sb.storage.from('fotos').createSignedUrls(faltan.slice(i, i + 100), 3600);
+    (data || []).forEach(x => { if (x.signedUrl) urlCache.set(x.path, x.signedUrl); });
+  }
+  return p => urlCache.get(p);
+}
+function verFoto(url) { $('#viewerImg').src = url; $('#viewer').hidden = false; }
+$('#viewer').onclick = () => { $('#viewer').hidden = true; };
+async function aDataUrl(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error('foto'); const b = await r.blob();
+  return await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); });
+}
+function medidas(src) { return new Promise(ok => { const i = new Image(); i.onload = () => ok({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => ok({ w: 3, h: 4 }); i.src = src; }); }
+async function bajarFotos(paths, progreso) {
+  const get = await urlsFirmadas(paths);
+  const unicos = [...new Set(paths.filter(Boolean))], out = new Map(); let hechos = 0;
+  const cola = unicos.slice();
+  async function trabajador() {
+    while (cola.length) {
+      const p = cola.shift();
+      try { const d = await aDataUrl(get(p)); out.set(p, { d, ...(await medidas(d)) }); } catch (e) {}
+      hechos++; progreso && progreso(hechos, unicos.length);
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, trabajador));
+  return out;
+}
+async function reducir(file, max, q) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = err; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(ok, 'image/jpeg', q));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ---------- estado ---------- */
+let servicios = [], empleados = [], dispositivos = [], registros = [], canal = null, cierres = [];
+// ¿Ese servicio no abre ese día (festivo o cierre)? Devuelve el cierre o undefined.
+const cierreDe = (s, D) => { const l = cierres.filter(c => String(c.fecha).slice(0, 10) === D && (!c.servicio_id || String(c.servicio_id) === String(s.id))); return l.find(c => c.servicio_id) || l[0]; };
+// Requeridos ese día: si es festivo, los guardias que SÍ trabajan (0 = descansan todos); si no, los normales.
+const reqFest = (s, D, base) => { const c = cierreDe(s, D); return c ? (c.requeridos || 0) : base; };
+// De noche solo se apaga si el festivo es de descanso total; si se indicó un número, aplica a la cobertura del día.
+const reqFestNoche = (s, D, base) => { const c = cierreDe(s, D); return c && !(c.requeridos > 0) ? 0 : base; };
+
+async function cargarCatalogos() {
+  const [s, e, d, ci] = await Promise.all([
+    sb.from('servicios').select('*').order('nombre'),
+    sb.from('empleados').select('*').order('nombre'),
+    sb.from('dispositivos').select('*').order('email'),
+    sb.from('dias_sin_servicio').select('*').order('fecha', { ascending: false })
+  ]);
+  servicios = s.data || []; empleados = e.data || []; dispositivos = d.data || [];
+  cierres = ci.error ? [] : (ci.data || []);
+  const opts = (todos) => (todos ? '<option value="">Todos los servicios</option>' : '') + servicios.map(x => `<option value="${x.id}">${esc(x.nombre)}${x.activo ? '' : ' (inactivo)'}</option>`).join('');
+  const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; if ([...sel.options].some(o => o.value === v)) sel.value = v; };
+  keep($('#aServ'), opts(true)); keep($('#eServ'), opts(true)); if (!cobNoche) keep($('#kServ'), opts(true)); keep($('#fiServ'), opts(false));
+  $('#dlEmp').innerHTML = empleados.map(e => `<option value="${esc(etiquetaEmp(e))}">`).join('');
+  keep($('#cServ'), servicios.filter(x => x.activo).map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join(''));
+  keep($('#feServ'), '<option value="">Sin asignar</option>' + servicios.filter(x => x.activo).map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join(''));
+}
+const nombreServ = id => (servicios.find(s => s.id === id) || {}).nombre || '';
+const etiquetaEmp = e => e.nombre + (e.numero ? ' · No. ' + e.numero : '') + (e.activo ? '' : ' (baja)');
+const empPorEtiqueta = t => { t = (t || '').trim(); if (!t) return null; return empleados.find(e => etiquetaEmp(e) === t) || empleados.find(e => norm(e.nombre) === norm(t)) || undefined; };
+
+/* ---------- navegación ---------- */
+const secs = { asistencia: '#secAsistencia', nocturna: '#secNocturna', cobertura: '#secCobertura', coberturaNoche: '#secCobertura', elementos: '#secElementos', servicios: '#secServicios', celulares: '#secCelulares', borrados: '#secBorrados', ef: '#secEF', temas: '#secTemas', festivos: '#secFestivos', mensual: '#secMensual' };
+function ir(sec) {
+  Object.values(secs).forEach(s => { $(s).hidden = s !== secs[sec]; });
+  $$('nav.side button.nav').forEach(b => b.setAttribute('aria-current', b.dataset.sec === sec ? 'page' : 'false'));
+  if (sec === 'cobertura' || sec === 'coberturaNoche') modoCob(sec === 'coberturaNoche' ? 'noche' : 'dia');
+  if (sec === 'nocturna') cargarNoc();
+  if (sec === 'elementos') pintarElementos();
+  if (sec === 'servicios') pintarServicios();
+  if (sec === 'celulares') pintarCelulares();
+  if (sec === 'borrados') cargarBorrados();
+  if (sec === 'ef') cargarEF();
+  if (sec === 'temas') pintarTemas();
+  if (sec === 'festivos') pintarFest();
+  if (sec === 'mensual') iniciarMensual();
+  try { history.replaceState(null, '', '#' + sec); } catch (e) {}
+}
+$$('nav.side button.nav').forEach(b => b.onclick = () => ir(b.dataset.sec));
+
+/* =================== ASISTENCIA =================== */
+let rango = 'hoy';
+function aplicarRango(r) {
+  rango = r; $$('#aChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r));
+  const h = hoyISO();
+  if (r === 'hoy') { $('#aDesde').value = h; $('#aHasta').value = h; }
+  if (r === 'semana') { const d = new Date(h + 'T12:00:00Z'); const dow = (d.getUTCDay() + 6) % 7; $('#aDesde').value = sumaDias(h, -dow); $('#aHasta').value = h; }
+  if (r === 'mes') { $('#aDesde').value = h.slice(0, 8) + '01'; $('#aHasta').value = h; }
+  if (r !== 'otro') cargarRegistros();
+}
+$$('#aChips button').forEach(b => b.onclick = () => aplicarRango(b.dataset.r));
+['#aDesde', '#aHasta'].forEach(s => $(s).onchange = () => { $$('#aChips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === 'otro')); rango = 'otro'; cargarRegistros(); });
+$('#aServ').onchange = () => cargarRegistros();
+let tEmp = null; $('#aEmp').oninput = () => { clearTimeout(tEmp); tEmp = setTimeout(cargarRegistros, 350); };
+$('#aEmp').onchange = () => { clearTimeout(tEmp); cargarRegistros(); };
+
+function periodo() {
+  let d = $('#aDesde').value || hoyISO(), h = $('#aHasta').value || d;
+  if (h < d) [d, h] = [h, d];
+  return { desde: d, hasta: h, servicio: $('#aServ').value || null, emp: $('#aEmp').value.trim() };
+}
+// Filtro por elemento: si el texto coincide con un elemento de la lista se usa su id; si no, busca por parte del nombre.
+function coincideEmp(r, emp) {
+  if (!emp) return true;
+  const e = empPorEtiqueta(emp);
+  if (e) return r.empleado_id ? r.empleado_id === e.id : norm(r.empleado) === norm(e.nombre);
+  return norm(r.empleado).includes(norm(emp));
+}
+const etiquetaFiltroEmp = p => { if (!p.emp) return ''; const e = empPorEtiqueta(p.emp); return e ? e.nombre : p.emp; };
+let cargando = false, otraVez = false;
+let entradasHoy = [];
+async function cargarCobertura() {
+  const h = hoyISO();
+  const { data } = await sb.from('registros').select('servicio_id,empleado_id').eq('tipo', 'Entrada').gte('fecha_hora', inicioDia(h)).lt('fecha_hora', inicioDia(sumaDias(h, 1))).limit(5000);
+  entradasHoy = data || [];
+  pintarCobertura();
+}
+function pintarCobertura() {
+  const d = diaHoy(), filtro = $('#aServ').value;
+  const lista = servicios.filter(s => s.activo && (!filtro || s.id === filtro)).map(s => {
+    const req = reqFest(s, hoyISO(), reqDe(s)[d] || 0);
+    const llegaron = new Set(entradasHoy.filter(r => r.servicio_id === s.id).map(r => r.empleado_id)).size;
+    return { s, req, llegaron };
+  }).filter(x => x.req > 0 || x.llegaron > 0);
+  const L = $('#cobLista');
+  if (!lista.length) { L.innerHTML = '<div class="card empty" style="grid-column:1/-1">Ningún servicio requiere personal hoy.</div>'; return; }
+  lista.sort((a, b) => (a.llegaron - a.req) - (b.llegaron - b.req) || a.s.nombre.localeCompare(b.s.nombre, 'es'));
+  L.innerHTML = lista.map(({ s, req, llegaron }) => {
+    const falta = req - llegaron;
+    const [txt, cls, col] = req === 0 ? ['No abre hoy', 'mut', 'var(--muted)'] : falta > 0 ? [`Faltan ${falta}`, 'bad', 'var(--bad)'] : falta < 0 ? [`${-falta} de más`, 'warn', 'var(--warn)'] : ['Completo', 'ok', 'var(--ok)'];
+    const pct = req ? Math.min(100, Math.round(llegaron / req * 100)) : 100;
+    return `<div class="card"><div class="row"><b style="font-weight:600;min-width:0">${esc(s.nombre)}</b><span class="tag ${cls}">${txt}</span></div>
+      <div class="row"><b class="n">${llegaron}<span style="font-size:16px;color:var(--muted)"> / ${req}</span></b></div>
+      <div class="bar"><span style="width:${pct}%;background:${col}"></span></div></div>`;
+  }).join('');
+}
+async function cargarRegistros() {
+  if (cargando) { otraVez = true; return; }
+  cargando = true;
+  try {
+    const p = periodo();
+    let q = sb.from('v_registros').select('*').gte('fecha_hora', inicioDia(p.desde)).lt('fecha_hora', inicioDia(sumaDias(p.hasta, 1))).order('fecha_hora', { ascending: false }).limit(3000);
+    if (p.servicio) q = q.eq('servicio_id', p.servicio);
+    const eSel = p.emp ? empPorEtiqueta(p.emp) : null;
+    if (eSel) q = q.eq('empleado_id', eSel.id);
+    const { data, error } = await q;
+    if (error) throw error;
+    registros = (data || []).filter(r => coincideEmp(r, p.emp));
+    await cargarCobertura();
+    pintarRegistros();
+    $('#aVivo').textContent = 'Actualizado ' + fHM.format(new Date());
+  } catch (e) {
+    $('#aBody').innerHTML = `<tr><td colspan="9" class="empty">No se pudieron cargar los registros: ${esc(e.message)}</td></tr>`;
+  } finally { cargando = false; if (otraVez) { otraVez = false; cargarRegistros(); } }
+}
+async function pintarRegistros() {
+  $('#sEnt').textContent = registros.filter(r => r.tipo === 'Entrada').length;
+  $('#sSal').textContent = registros.filter(r => r.tipo === 'Salida').length;
+  $('#sCub').textContent = registros.filter(r => r.cubre).length;
+  $('#sFue').textContent = registros.filter(r => r.fuera_zona).length;
+  // Filtros de la tabla (no cambian los reportes PDF/Excel, que usan el periodo, servicio y elemento de arriba)
+  { const sp = $('#aPuesto'), v = sp.value, ps = [...new Set(registros.map(r => (r.puesto || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')), h = ps.join('|');
+    if (sp.dataset.ps !== h) { sp.dataset.ps = h; sp.innerHTML = '<option value="">Todos</option>' + ps.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(''); if (ps.includes(v)) sp.value = v; } }
+  const fTipo = $('#aTipo').value, fTurno = $('#aTurno').value, fPuesto = $('#aPuesto').value, fUbic = $('#aUbic').value, soloCub = $('#aCub').checked;
+  const ubicDe = r => r.lat == null ? 'sin' : r.fuera_zona ? 'fuera' : 'en';
+  const regsF = registros.filter(r => (!fTipo || r.tipo === fTipo) && (!fTurno || (fTurno === '__sin' ? !r.turno : r.turno === fTurno)) && (!fPuesto || (r.puesto || '').trim() === fPuesto) && (!fUbic || ubicDe(r) === fUbic) && (!soloCub || r.cubre));
+  const hayFiltro = !!(fTipo || fTurno || fPuesto || fUbic || soloCub);
+  $('#aCuenta').textContent = hayFiltro ? `Mostrando ${regsF.length} de ${registros.length}` : '';
+  const B = $('#aBody');
+  if (!registros.length) { B.innerHTML = '<tr><td colspan="9" class="empty">No hay registros en este periodo. En cuanto alguien cheque, aparece aquí.</td></tr>'; return; }
+  if (!regsF.length) { B.innerHTML = '<tr><td colspan="9" class="empty">Ningún registro coincide con los filtros.</td></tr>'; return; }
+  const vis = regsF.slice(0, 500);
+  B.innerHTML = vis.map((r, i) => {
+    const d = new Date(r.fecha_hora);
+    let ub = '<span class="tag mut">Sin GPS</span>';
+    if (r.lat != null) {
+      const txt = r.fuera_zona ? `Fuera de zona · ${distTxt(r.distancia_m)}` : r.distancia_m != null ? `En servicio · ${distTxt(r.distancia_m)}` : 'Con GPS';
+      ub = `<a class="tag ${r.fuera_zona ? 'warn' : 'ok'}" href="https://www.google.com/maps?q=${r.lat},${r.lng}" target="_blank" rel="noopener">${txt}</a>`;
+    }
+    return `<tr>
+      <td><button class="thumb" type="button" data-i="${i}">${r.foto_path ? '…' : '—'}</button></td>
+      <td class="mono">${fFecha.format(d)}</td>
+      <td class="mono" data-borrar="${i}">${fHora.format(d)}${r.diferido ? '<div class="tag warn" style="font-family:var(--body)">Sin señal</div>' : ''}</td>
+      <td><span class="pill ${r.tipo}">${r.tipo}</span></td>
+      <td class="mono">${esc(r.turno || '—')}</td>
+      <td><b style="font-weight:600">${esc(r.empleado)}</b>${r.cubre ? `<div class="tag warn">Cubre · base ${esc(r.servicio_base || 'sin asignar')}</div>` : ''}</td>
+      <td>${esc(r.puesto)}</td>
+      <td>${esc(r.servicio)}</td>
+      <td>${ub}</td></tr>`;
+  }).join('') + (regsF.length > 500 ? `<tr><td colspan="9" class="empty">Se muestran los 500 más recientes de ${regsF.length}. Los reportes incluyen todos.</td></tr>` : '');
+  $$('#aBody td[data-borrar]').forEach(td => armarBorrado(td, vis[+td.dataset.borrar]));
+  const get = await urlsFirmadas(vis.map(r => r.foto_path));
+  $$('#aBody .thumb').forEach(b => {
+    const r = vis[+b.dataset.i]; const u = r && get(r.foto_path);
+    if (u) { b.innerHTML = `<img src="${u}" alt="Foto de ${esc(r.empleado)}" loading="lazy">`; b.onclick = () => verFoto(u); }
+  });
+}
+/* ---------- borrado discreto de un registro ----------
+   Sin botón visible: mantener presionada la HORA del registro ~1.2 s (o doble clic en computadora).
+   Funciona en Asistencia y en Asistencia nocturna (hora de Entrada o de Salida).
+   Abre un diálogo para EDITAR (tipo, turno, servicio, fecha y hora) o BORRAR el registro. */
+function armarBorrado(td, r) {
+  if (!r) return;
+  let t = null;
+  const parar = () => { clearTimeout(t); t = null; };
+  td.addEventListener('pointerdown', () => { parar(); t = setTimeout(() => { t = null; abrirRegistro(r); }, 1200); });
+  ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(ev => td.addEventListener(ev, parar));
+  td.addEventListener('contextmenu', e => e.preventDefault());
+  td.addEventListener('dblclick', () => { parar(); abrirRegistro(r); });
+}
+const fHM23 = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+let regEdit = null;
+function abrirRegistro(r) {
+  if (!r) return;
+  regEdit = r;
+  const d = new Date(r.fecha_hora);
+  $('#rgQuien').textContent = `${r.empleado || ''}${r.puesto ? ' · ' + r.puesto : ''}`;
+  $('#rgTipo').value = r.tipo || 'Entrada';
+  $('#rgTurno').value = r.turno || '';
+  const opts = servicios.filter(x => x.activo || x.id === r.servicio_id).map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  $('#rgServ').innerHTML = opts; $('#rgServ').value = r.servicio_id;
+  $('#rgFecha').value = fDiaISO.format(d) + 'T' + fHM23.format(d);
+  $('#rgMsg').hidden = true; $('#rgGuardar').disabled = false;
+  $('#dReg').showModal();
+}
+$('#rgCancel').onclick = () => $('#dReg').close();
+$('#rgBorrar').onclick = async () => { const r = regEdit; $('#dReg').close(); await borrarRegistro(r); };
+$('#fReg').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = regEdit, v = $('#rgFecha').value, m = $('#rgMsg');
+  if (!r || !v) { m.textContent = 'Escribe la fecha y la hora.'; m.hidden = false; return; }
+  $('#rgGuardar').disabled = true;
+  const { error } = await sb.rpc('editar_registro', { p_id: String(r.id), p_servicio: String($('#rgServ').value), p_tipo: $('#rgTipo').value, p_turno: $('#rgTurno').value, p_fecha: `${v}:00${offset(v.slice(0, 10))}` });
+  if (error) {
+    const x = error.message || '';
+    m.textContent = 'No se pudo guardar: ' + (/NO_ADMIN/.test(x) ? 'esta cuenta no es administrador.' : /REGISTRO_NO_ENCONTRADO/.test(x) ? 'el registro ya no existe.' : /editar_registro|schema cache/i.test(x) ? 'falta correr sql/12_editar_registro.sql en Supabase.' : x);
+    m.hidden = false; $('#rgGuardar').disabled = false; return;
+  }
+  $('#dReg').close();
+  await cargarRegistros();
+  if (!$('#secNocturna').hidden) cargarNoc();
+  if (!$('#secCobertura').hidden) cargarCob();
+});
+async function borrarRegistro(r) {
+  const d = new Date(r.fecha_hora);
+  if (!confirm(`¿BORRAR este registro de la base de datos?\n\n${r.tipo} · ${r.empleado}\n${r.servicio}\n${fFecha.format(d)} ${fHora.format(d)}\n\nDesaparece de la lista, los reportes y la cobertura.`)) return;
+  const { error } = await sb.rpc('borrar_registro', { p_id: String(r.id) });
+  if (error) {
+    const m = error.message || '';
+    alert('No se pudo borrar: ' + (/NO_ADMIN/.test(m) ? 'esta cuenta no es administrador.' : /REGISTRO_NO_ENCONTRADO/.test(m) ? 'el registro ya no existe.' : /borrar_registro|schema cache/i.test(m) ? 'falta correr sql/8_borrar_registro.sql en Supabase.' : m));
+    return;
+  }
+  await cargarRegistros();
+  if (!$('#secNocturna').hidden) cargarNoc();
+  if (!$('#secCobertura').hidden) cargarCob();
+}
+['#aTipo', '#aTurno', '#aPuesto', '#aUbic', '#aCub'].forEach(sel => $(sel).onchange = () => pintarRegistros());
+$('#aLimpiar').onclick = () => { ['#aTipo', '#aTurno', '#aPuesto', '#aUbic'].forEach(sel => $(sel).value = ''); $('#aCub').checked = false; pintarRegistros(); };
+
+/* ---- EF: descargas PDF y Excel (lo que se ve con los filtros puestos) ---- */
+function efResumen(filas) {
+  const m = new Map();
+  filas.forEach(f => { const k = efServ(f.servicio_id); const r = m.get(k) || { servicio: k, act: 0, vac: 0 }; if (f.vacante) r.vac++; else r.act++; m.set(k, r); });
+  return [...m.values()].sort((a, b) => a.servicio.localeCompare(b.servicio, 'es'));
+}
+function efFiltrosTxt() {
+  const t = [], sv = $('#efServ').value, tu = $('#efTurno').value, es = $('#efEst').value;
+  if (sv) t.push(efServ(sv)); if (tu) t.push(tu); if (es) t.push(es === 'vac' ? 'Solo vacantes' : 'Solo activos');
+  return t.length ? t.join(' · ') : 'Todos los servicios';
+}
+const efProg = t => { const p = $('#efProg'); p.hidden = !t; p.textContent = t || ''; };
+$('#efXls').onclick = async () => {
+  if (!efVista.length) { efProg('No hay posiciones para descargar.'); return; }
+  const btn = $('#efXls'); btn.disabled = true;
+  try {
+    efProg('Generando Excel…');
+    const wb = new ExcelJS.Workbook(); wb.creator = 'SISERO';
+    const ws = wb.addWorksheet('EF', { views: [{ state: 'frozen', ySplit: 5 }] });
+    ws.mergeCells('A1:E1'); ws.getCell('A1').value = 'SISERO · EF · Estado de fuerza'; ws.getCell('A1').font = { bold: true, size: 15, color: { argb: 'FF0B2C55' } };
+    ws.mergeCells('A2:E2'); ws.getCell('A2').value = `${efFiltrosTxt()} · generado ${fGen.format(new Date())}`; ws.getCell('A2').font = { color: { argb: 'FF5B6470' } };
+    const act = efVista.filter(f => !f.vacante).length, vac = efVista.length - act;
+    ws.getCell('A3').value = `Activos: ${act}   ·   Vacantes: ${vac}   ·   Total: ${efVista.length}`; ws.getCell('A3').font = { bold: true };
+    ws.columns = [{ width: 34 }, { width: 22 }, { width: 12 }, { width: 28 }, { width: 12 }];
+    const head = ws.getRow(5); head.values = ['Nombre', 'Puesto', 'Turno', 'Servicio', 'Estatus']; head.height = 22;
+    head.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B2C55' } }; c.alignment = { vertical: 'middle' }; });
+    efVista.forEach((f, i) => {
+      const r = ws.getRow(6 + i); r.values = [f.vacante ? 'Vacante' : f.nombre, f.puesto || '', f.turno || '', efServ(f.servicio_id), f.vacante ? 'Vacante' : 'Activo'];
+      r.eachCell(c => { c.border = { bottom: { style: 'thin', color: { argb: 'FFD5DBE3' } } }; });
+      if (f.vacante) r.eachCell(c => { c.font = { color: { argb: 'FFB3261E' }, bold: true }; });
+    });
+    ws.autoFilter = { from: { row: 5, column: 1 }, to: { row: 5 + efVista.length, column: 5 } };
+    const w2 = wb.addWorksheet('Resumen por servicio'); w2.columns = [{ width: 32 }, { width: 12 }, { width: 12 }, { width: 12 }];
+    const h2 = w2.getRow(1); h2.values = ['Servicio', 'Activos', 'Vacantes', 'Total'];
+    h2.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B2C55' } }; });
+    efResumen(efVista).forEach((x, i) => { w2.getRow(2 + i).values = [x.servicio, x.act, x.vac, x.act + x.vac]; });
+    const n = efResumen(efVista).length + 2; w2.getRow(n).values = ['TOTAL', act, vac, efVista.length]; w2.getRow(n).font = { bold: true };
+    const buf = await wb.xlsx.writeBuffer();
+    descargar(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `EF_${hoyISO()}.xlsx`);
+    efProg('');
+  } catch (e) { efProg('No se pudo generar el Excel: ' + e.message); }
+  finally { btn.disabled = false; }
+};
+$('#efPdf').onclick = async () => {
+  if (!efVista.length) { efProg('No hay posiciones para descargar.'); return; }
+  const btn = $('#efPdf'); btn.disabled = true;
+  try {
+    efProg('Generando PDF…');
+    const L = await cargarLogos();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 12;
+    const navy = [11, 44, 85], muted = [91, 100, 112], bad = [179, 38, 30], ok = [29, 122, 74];
+    const ih = 15, iw = ih * L.icm.w / L.icm.h; doc.addImage(L.ic, 'PNG', M, M, iw, ih);
+    const th = 5.2, tw = th * L.txm.w / L.txm.h; doc.addImage(L.tx, 'PNG', M + iw + 4, M + 2.5, tw, th);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...muted);
+    doc.text('SEGURIDAD PRIVADA · ESTADO DE FUERZA', M + iw + 4, M + 12.5);
+    doc.text(`Generado: ${fGen.format(new Date())}`, W - M, M + 5, { align: 'right' });
+    doc.setDrawColor(...navy); doc.setLineWidth(0.9); doc.line(M, M + 19, W - M, M + 19);
+    doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(17); doc.setTextColor(...navy); doc.text('EF · Estado de fuerza', M, M + 28);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(20, 26, 34); doc.text(efFiltrosTxt(), M, M + 34);
+    const act = efVista.filter(f => !f.vacante).length, vac = efVista.length - act;
+    [['ACTIVOS', act, ok], ['VACANTES', vac, bad], ['TOTAL', efVista.length, navy]].forEach(([k, v, c], i) => {
+      const bw = (W - 2 * M - 6) / 3, x = M + i * (bw + 3), y = M + 39;
+      doc.setDrawColor(213, 219, 227); doc.setLineWidth(0.3); doc.roundedRect(x, y, bw, 15, 1.5, 1.5);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); doc.setTextColor(...muted); doc.text(k, x + 3, y + 5);
+      doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(14); doc.setTextColor(...c); doc.text(String(v), x + 3, y + 12.2);
+    });
+    doc.autoTable({
+      startY: M + 59, margin: { left: M, right: M, top: 14, bottom: 14 },
+      head: [['Nombre', 'Puesto', 'Turno', 'Servicio', 'Estatus']],
+      body: efVista.map(f => [f.vacante ? 'Vacante' : f.nombre, f.puesto || '', f.turno || '', efServ(f.servicio_id), f.vacante ? 'Vacante' : 'Activo']),
+      theme: 'grid', rowPageBreak: 'avoid',
+      styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.8, valign: 'middle', lineColor: [213, 219, 227], lineWidth: 0.2, textColor: [20, 26, 34] },
+      headStyles: { fillColor: navy, textColor: 255, fontStyle: 'bold' },
+      didParseCell: d => { if (d.section === 'body' && d.row.raw[4] === 'Vacante') { d.cell.styles.textColor = bad; d.cell.styles.fontStyle = 'bold'; } }
+    });
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 8, margin: { left: M, right: M, top: 14, bottom: 14 },
+      head: [['Resumen por servicio', 'Activos', 'Vacantes', 'Total']],
+      body: [...efResumen(efVista).map(x => [x.servicio, x.act, x.vac, x.act + x.vac]), ['TOTAL', act, vac, efVista.length]],
+      theme: 'grid', rowPageBreak: 'avoid',
+      styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.8, lineColor: [213, 219, 227], lineWidth: 0.2, textColor: [20, 26, 34] },
+      headStyles: { fillColor: [47, 106, 163], textColor: 255, fontStyle: 'bold' },
+      didParseCell: d => { if (d.section === 'body' && d.row.index === d.table.body.length - 1) d.cell.styles.fontStyle = 'bold'; }
+    });
+    const n = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...muted); doc.text(`Página ${i} de ${n}`, W - M, H - 7, { align: 'right' }); }
+    doc.save(`EF_${hoyISO()}.pdf`);
+    efProg('');
+  } catch (e) { efProg('No se pudo generar el PDF: ' + e.message); }
+  finally { btn.disabled = false; }
+};
+
+/* =================== COBERTURA MENSUAL =================== */
+let mCargando = false, mOtra = false;
+const mesDe = iso => iso.slice(0, 7);
+function mesMas(ym, n) { let [y, m] = ym.split('-').map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return `${y}-${String(m).padStart(2, '0')}`; }
+const NOM_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function iniciarMensual() {
+  const sel = $('#mServ'), v = sel.value;
+  sel.innerHTML = '<option value="">Todos los servicios</option>' + servicios.filter(x => x.activo).map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+  if (!$('#mMes').value) $('#mMes').value = mesDe(hoyISO());
+  cargarMensual();
+}
+function pieSVG(items) {
+  const tot = items.reduce((a, x) => a + x.v, 0), R = 70, C = 80;
+  if (!tot) return `<svg width="190" height="190" viewBox="0 0 160 160" role="img" aria-label="Sin datos"><circle cx="${C}" cy="${C}" r="${R}" fill="var(--line)"/></svg>`;
+  const vivos = items.filter(x => x.v > 0);
+  if (vivos.length === 1) return `<svg width="190" height="190" viewBox="0 0 160 160" role="img" aria-label="${esc(vivos[0].label)} 100%"><circle cx="${C}" cy="${C}" r="${R}" fill="${vivos[0].color}"><title>${esc(vivos[0].label)}: ${vivos[0].v} (100%)</title></circle></svg>`;
+  let ang = -Math.PI / 2, out = '';
+  vivos.forEach(x => {
+    const a = x.v / tot * Math.PI * 2, a2 = ang + a, large = a > Math.PI ? 1 : 0;
+    const x1 = C + R * Math.cos(ang), y1 = C + R * Math.sin(ang), x2 = C + R * Math.cos(a2), y2 = C + R * Math.sin(a2);
+    out += `<path d="M${C} ${C} L${x1.toFixed(2)} ${y1.toFixed(2)} A${R} ${R} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${x.color}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(x.label)}: ${x.v} (${(x.v / tot * 100).toFixed(1)}%)</title></path>`;
+    if (x.v / tot >= 0.07) { const mid = ang + a / 2; out += `<text x="${(C + R * 0.6 * Math.cos(mid)).toFixed(1)}" y="${(C + R * 0.6 * Math.sin(mid) + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${(x.v / tot * 100).toFixed(1)}%</text>`; }
+    ang = a2;
+  });
+  return `<svg width="190" height="190" viewBox="0 0 160 160" role="img" aria-label="Gráfica de pastel de cobertura">${out}</svg>`;
+}
+async function entradasMes(desde, hasta) {
+  const out = [];
+  for (let from = 0; from < 60000; from += 1000) {
+    const { data, error } = await sb.from('v_registros').select('fecha_hora,servicio_id,empleado_id').eq('tipo', 'Entrada')
+      .gte('fecha_hora', inicioDia(desde)).lt('fecha_hora', inicioDia(hasta)).order('fecha_hora', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) break;
+  }
+  return out;
+}
+async function cargarMensual() {
+  const ym = $('#mMes').value || mesDe(hoyISO());
+  if (mCargando) { mOtra = true; return; }
+  mCargando = true;
+  const prog = t => { const p = $('#mProg'); p.hidden = !t; p.textContent = t || ''; };
+  try {
+    prog('Calculando la cobertura del mes…');
+    const desde = ym + '-01', hasta = mesMas(ym, 1) + '-01', hoy = hoyISO();
+    const ultimo = $('#mHoyInc').checked ? hoy : sumaDias(hoy, -1);       // por defecto hasta ayer: hoy todavía no termina
+    const dias = []; for (let d = desde; d < hasta && d <= ultimo; d = sumaDias(d, 1)) dias.push(d);
+    const filtro = $('#mServ').value;
+    const lista = servicios.filter(sv => sv.activo && (!filtro || String(sv.id) === filtro));
+    const filas = new Map(lista.map(sv => [String(sv.id), { s: sv, comp: 0, cub: 0, fal: 0, adi: 0 }]));
+    let regs = [];
+    if (dias.length) regs = await entradasMes(desde, sumaDias(dias[dias.length - 1], 1));
+    const visto = new Map();                                           // día|servicio → elementos distintos que checaron entrada
+    regs.forEach(r => { const k = fDiaISO.format(new Date(r.fecha_hora)) + '|' + r.servicio_id; (visto.get(k) || visto.set(k, new Set()).get(k)).add(r.empleado_id); });
+    dias.forEach(D => { const dow = dowDe(D); filas.forEach((f, id) => {
+      const req = reqFest(f.s, D, reqDe(f.s)[dow] || 0), pres = (visto.get(D + '|' + id) || new Set()).size;
+      f.comp += req; f.cub += Math.min(pres, req); f.fal += Math.max(req - pres, 0); f.adi += Math.max(pres - req, 0);
+    }); });
+    const rows = [...filas.values()].filter(f => f.comp > 0 || f.adi > 0);
+    const T = k => rows.reduce((a, f) => a + f[k], 0), comp = T('comp'), cub = T('cub'), fal = T('fal'), adi = T('adi');
+    const pct = comp ? Math.round(cub / comp * 1000) / 10 : (adi ? 100 : 0);
+    $('#mComp').textContent = comp.toLocaleString('es-MX'); $('#mCub').textContent = cub.toLocaleString('es-MX'); $('#mFal').textContent = fal.toLocaleString('es-MX'); $('#mAdi').textContent = adi.toLocaleString('es-MX');
+    $('#mCubPct').textContent = `${pct}% de cobertura`;
+    const [y, m] = ym.split('-').map(Number), parcial = dias.length < new Date(Date.UTC(y, m, 0)).getUTCDate();
+    $('#mSub').textContent = `${NOM_MES[m - 1][0].toUpperCase() + NOM_MES[m - 1].slice(1)} ${y} · ${filtro ? nombreServ(filtro) : 'todos los servicios'} · ` + (!dias.length ? 'el mes todavía no tiene días completos' : parcial ? `del ${fechaCorta(dias[0])} al ${fechaCorta(dias[dias.length - 1])}${dias[dias.length - 1] === hoy ? '' : ' (hoy se suma mañana)'}` : 'mes completo');
+    $('#mPie').innerHTML = pieSVG([{ v: cub, color: 'var(--ok)', label: 'Cubiertos' }, { v: fal, color: 'var(--bad)', label: 'Faltas' }]);
+    const pc = v => comp ? (v / comp * 100).toFixed(1) + '%' : '—';
+    $('#mLeg').innerHTML = `<div><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--ok);margin-right:6px"></i><b>Cubiertos</b> ${cub.toLocaleString('es-MX')} · ${pc(cub)}</div>
+      <div><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--bad);margin-right:6px"></i><b>Faltas</b> ${fal.toLocaleString('es-MX')} · ${pc(fal)}</div>
+      <div class="sub" style="font-size:13px">Comprometidos: ${comp.toLocaleString('es-MX')}${adi ? ` · Adicionales (de más): ${adi.toLocaleString('es-MX')}` : ''}</div>`;
+    rows.sort((a, b) => b.fal - a.fal || a.s.nombre.localeCompare(b.s.nombre, 'es'));
+    $('#mBody').innerHTML = rows.length ? rows.map(f => { const p = f.comp ? Math.round(f.cub / f.comp * 1000) / 10 : 100; return `<tr><td><b style="font-weight:600">${esc(f.s.nombre)}</b></td><td class="mono" style="text-align:right">${f.comp.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right;color:var(--ok)">${f.cub.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right;color:${f.fal ? 'var(--bad)' : 'var(--muted)'};font-weight:${f.fal ? 700 : 400}">${f.fal.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right">${f.adi.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right">${p}%</td></tr>`; }).join('')
+      : '<tr><td colspan="6" class="empty">Sin turnos comprometidos en este periodo.</td></tr>';
+    prog(''); $('#mVivo').textContent = 'Actualizado ' + fHM.format(new Date());
+  } catch (e) { prog('No se pudo calcular la cobertura mensual: ' + e.message); }
+  finally { mCargando = false; if (mOtra) { mOtra = false; cargarMensual(); } }
+}
+$('#mMes').onchange = cargarMensual; $('#mServ').onchange = cargarMensual; $('#mHoyInc').onchange = cargarMensual;
+$('#mHoy').onclick = () => { $('#mMes').value = mesDe(hoyISO()); cargarMensual(); };
+$('#mAnt').onclick = () => { $('#mMes').value = mesMas($('#mMes').value || mesDe(hoyISO()), -1); cargarMensual(); };
+$('#mSig').onclick = () => { $('#mMes').value = mesMas($('#mMes').value || mesDe(hoyISO()), 1); cargarMensual(); };
+
+/* =================== FESTIVOS / DÍAS SIN SERVICIO =================== */
+function fvMsg(clase, t) { const m = $('#fvMsg'); m.className = 'msg ' + clase; m.textContent = t; m.hidden = !t; }
+function pintarFest() {
+  const B = $('#fvBody');
+  if (!cierres.length) { B.innerHTML = '<tr><td colspan="4" class="empty">No hay festivos. Toca <b>+ Agregar festivo</b> cuando un servicio descanse o trabaje con menos guardias por un festivo.</td></tr>'; return; }
+  // Agrupa por fecha + motivo: una fila con todos los servicios de ese festivo
+  const gr = new Map();
+  cierres.forEach(c => { const d = String(c.fecha).slice(0, 10), k = d + '|' + (c.motivo || ''); const g = gr.get(k) || { d, motivo: c.motivo || '', ids: [], todos: false, nombres: [], items: [] }; g.ids.push(c.id);
+    const nom = c.servicio_id ? ((servicios.find(x => String(x.id) === String(c.servicio_id)) || {}).nombre || 'Servicio eliminado') : 'Todos los servicios';
+    if (!c.servicio_id) g.todos = true; g.nombres.push(nom); g.items.push({ nom, n: c.requeridos || 0 }); gr.set(k, g); });
+  const lista = [...gr.values()].sort((a, b) => b.d.localeCompare(a.d) || a.motivo.localeCompare(b.motivo, 'es'));
+  B.innerHTML = lista.map((g, i) => `<tr><td class="mono" style="white-space:nowrap">${fechaCorta(g.d)} <span class="sub" style="font-family:var(--body)">${NOM_DIA[dowDe(g.d)]}</span></td>
+    <td>${g.items.sort((a, b) => a.nom.localeCompare(b.nom, 'es')).map(x => `<div><b style="font-weight:600">${esc(x.nom)}</b>: ${x.n > 0 ? `<span style="color:var(--ok);font-weight:600">trabajan ${x.n}</span>` : '<span class="sub">no abre</span>'}</div>`).join('')}</td><td>${esc(g.motivo || '—')}</td>
+    <td style="text-align:right"><button class="btn sm" type="button" data-fvg="${i}" style="color:var(--bad)">Eliminar</button></td></tr>`).join('');
+  $$('#fvBody [data-fvg]').forEach(b => b.onclick = () => borrarFest(lista[+b.dataset.fvg]));
+}
+$('#fvNuevo').onclick = () => {
+  $('#fvServs').innerHTML = servicios.filter(x => x.activo).map(x => `<div style="display:flex;align-items:center;gap:8px"><label class="chk" style="flex:1;min-width:0"><input type="checkbox" value="${x.id}"> ${esc(x.nombre)}</label><span class="sub" data-n="${x.id}" style="font-size:12px;white-space:nowrap"></span><input type="number" min="0" value="0" disabled data-t="${x.id}" aria-label="Guardias que trabajan" style="width:64px;height:34px;text-align:center;border-radius:8px;border:1px solid var(--field)"></div>`).join('');
+  $('#fvTodos').checked = false;
+  $('#fvDesde').value = hoyISO(); fvHints(); $('#fvHasta').value = ''; $('#fvMotivo').value = ''; $('#fvMsg2').hidden = true; $('#fvGuardar').disabled = false;
+  $('#dFv').showModal();
+};
+$('#fvCancel').onclick = () => $('#dFv').close();
+// Muestra cuántos requiere normalmente cada servicio ese día de la semana
+function fvHints() {
+  const d = $('#fvDesde').value || hoyISO();
+  $$('#fvServs [data-n]').forEach(sp => { const sv = servicios.find(x => String(x.id) === sp.dataset.n); sp.textContent = 'normal: ' + (sv ? (reqDe(sv)[dowDe(d)] || 0) : 0); });
+}
+$('#fvDesde').onchange = fvHints;
+const fvSync = () => { const cs = $$('#fvServs input[type=checkbox]'); cs.forEach(c => { c.closest('div').querySelector('[data-t]').disabled = !c.checked; }); $('#fvTodos').checked = cs.length > 0 && cs.every(c => c.checked); };
+$('#fvTodos').onchange = () => { $$('#fvServs input[type=checkbox]').forEach(c => { c.checked = $('#fvTodos').checked; }); fvSync(); };
+$('#fvServs').onchange = fvSync;
+$('#fFv').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const m = t => { $('#fvMsg2').textContent = t; $('#fvMsg2').hidden = false; };
+  const d1 = $('#fvDesde').value, d2 = $('#fvHasta').value || d1;
+  if (!d1) return m('Elige la fecha.');
+  if (d2 < d1) return m('La fecha final no puede ser antes de la inicial.');
+  const dias = []; for (let d = d1; d <= d2 && dias.length < 62; d = sumaDias(d, 1)) dias.push(d);
+  if (dias.length > 31) return m('Máximo 31 días seguidos por captura.');
+  const svs = $$('#fvServs input[type=checkbox]:checked').map(c => ({ id: c.value, n: Math.max(0, parseInt(c.closest('div').querySelector('[data-t]').value, 10) || 0) })), motivo = $('#fvMotivo').value.trim() || null;
+  if (!svs.length) return m('Marca al menos un servicio con festivo.');
+  const nuevas = [], editar = [];
+  dias.forEach(d => svs.forEach(x => {
+    const ya = cierres.find(c => String(c.fecha).slice(0, 10) === d && String(c.servicio_id || '') === String(x.id));
+    if (ya) editar.push({ id: ya.id, requeridos: x.n, motivo }); else nuevas.push({ fecha: d, servicio_id: x.id, motivo, requeridos: x.n });
+  }));
+  $('#fvGuardar').disabled = true;
+  let error = null;
+  if (nuevas.length) ({ error } = await sb.from('dias_sin_servicio').insert(nuevas));
+  for (const e of editar) { if (error) break; ({ error } = await sb.from('dias_sin_servicio').update({ requeridos: e.requeridos, motivo: e.motivo }).eq('id', e.id)); }
+  if (error) { $('#fvGuardar').disabled = false; return m('No se pudo guardar: ' + (/requeridos/i.test(error.message || '') ? 'falta correr sql/16_festivo_requeridos.sql en Supabase.' : /dias_sin_servicio|schema cache|does not exist/i.test(error.message || '') ? 'falta correr sql/15_dias_sin_servicio.sql en Supabase.' : error.message)); }
+  $('#dFv').close(); await cargarCatalogos(); pintarFest();
+  fvMsg('ok', `Listo: festivo guardado en ${svs.length} servicio${svs.length === 1 ? '' : 's'}${dias.length > 1 ? ` por ${dias.length} días` : ''}. La cobertura de esa fecha usa los guardias que indicaste.`);
+  if (!$('#secCobertura').hidden) cargarCob();
+});
+async function borrarFest(g) {
+  if (!g) return;
+  const que = g.todos ? 'todos los servicios' : g.nombres.join(', ');
+  if (!confirm(`¿Quitar este día sin servicio?\n\n${fechaCorta(g.d)} · ${g.motivo || ''}\n${que}\n\nEsos servicios volverán a contar con sus requeridos normales ese día.`)) return;
+  const { error } = await sb.from('dias_sin_servicio').delete().in('id', g.ids);
+  if (error) { fvMsg('bad', 'No se pudo quitar: ' + error.message); return; }
+  await cargarCatalogos(); pintarFest(); fvMsg('', '');
+  if (!$('#secCobertura').hidden) cargarCob();
+}
+
+/* =================== TEMAS =================== */
+let tmActivo = null;
+function tmMsg(clase, txt) { const m = $('#tmMsg'); m.className = 'msg ' + clase; m.textContent = txt; m.hidden = !txt; }
+async function pintarTemas() {
+  const L = $('#tmLista');
+  if (!window.SISERO_TEMA) { L.innerHTML = '<div class="card empty">Falta subir <b>temas.js</b> junto a config.js.</div>'; return; }
+  const { data, error } = await sb.rpc('tema_actual');
+  if (error) tmMsg('bad', /tema_actual|schema cache/i.test(error.message || '') ? 'Falta correr sql/14_temas.sql en Supabase.' : 'No se pudo leer el tema: ' + error.message);
+  else tmMsg('', '');
+  tmActivo = (!error && typeof data === 'string' && data) ? data : (error ? SISERO_TEMA.actual() : 'normal');
+  const act = SISERO_TEMA.lista.find(t => t.id === tmActivo) || SISERO_TEMA.lista[0];
+  $('#tmActual').textContent = 'Activo: ' + act.nombre;
+  L.innerHTML = SISERO_TEMA.lista.map(t => `<div class="card" style="overflow:hidden;display:flex;flex-direction:column;${t.id === tmActivo ? 'outline:3px solid var(--ok)' : ''}">
+    <div style="background:${t.band};height:72px;display:flex;align-items:center;justify-content:center;font-size:38px">${t.emoji}</div>
+    <div style="padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1">
+      <b style="font-size:17px">${esc(t.nombre)}</b><span class="sub" style="font-size:14px">${esc(t.desc)}</span>
+      <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px"><button class="btn sm" type="button" data-prev="${t.id}">Vista previa</button><button class="btn sm primary" type="button" data-act="${t.id}" ${t.id === tmActivo ? 'disabled' : ''}>${t.id === tmActivo ? 'Activo' : 'Activar'}</button></div>
+    </div></div>`).join('');
+  $$('#tmLista [data-prev]').forEach(b => b.onclick = () => { SISERO_TEMA.aplicar(b.dataset.prev, { guardar: false }); tmMsg('ok', 'Vista previa solo en esta pantalla. Toca “Activar” para aplicarlo en todos los celulares.'); });
+  $$('#tmLista [data-act]').forEach(b => b.onclick = () => activarTema(b.dataset.act));
+}
+async function activarTema(id) {
+  const t = SISERO_TEMA.lista.find(x => x.id === id); if (!t) return;
+  if (!confirm(`¿Activar el tema “${t.nombre}”?\n\nSe aplica en el checador de todos los celulares y en este panel.`)) return;
+  const { error } = await sb.rpc('poner_tema', { p_tema: id });
+  if (error) { const m = error.message || ''; tmMsg('bad', 'No se pudo activar: ' + (/NO_ADMIN/.test(m) ? 'esta cuenta no es administrador.' : /poner_tema|schema cache/i.test(m) ? 'falta correr sql/14_temas.sql en Supabase.' : m)); return; }
+  SISERO_TEMA.aplicar(id);
+  await pintarTemas();
+  tmMsg('ok', `Tema “${t.nombre}” activado. Cada celular lo toma al abrir la app con internet (o en unos minutos si ya la tiene abierta).`);
+}
+
+/* =================== EF (plantilla de fuerza) =================== */
+const EF_TURNOS = ['24x24 A', '24x24 B', '12x12 D', '12x12 N', '12x36', '12x24'];
+const VAC = '__vacante';
+// "Servicios" especiales de la plantilla (no son servicios reales; sirven para ubicar a los guardias cubre)
+const EF_ESP = [{ id: '__cubre_descansos', nombre: 'Cubre descansos' }, { id: '__cubre_incidencias', nombre: 'Cubre incidencias' }];
+const efTipo = f => f.vacante ? 'vac' : 'act';
+let efFilas = [], efEdit = null, efVista = [];
+const efServ = id => (EF_ESP.find(x => x.id === id) || servicios.find(x => String(x.id) === String(id)) || {}).nombre || 'Sin asignar';
+
+async function cargarEF() {
+  const B = $('#efBody');
+  const { data, error } = await sb.from('plantilla_ef').select('*').order('creado_en', { ascending: true });
+  if (error) {
+    B.innerHTML = `<tr><td colspan="5" class="empty">No se pudo cargar: ${esc(/plantilla_ef|schema cache|does not exist/i.test(error.message || '') ? 'falta correr sql/13_plantilla_ef.sql en Supabase.' : error.message)}</td></tr>`;
+    return;
+  }
+  efFilas = data || [];
+  // lista de servicios para el filtro (conserva la selección)
+  { const sp = $('#efServ'), v = sp.value; sp.innerHTML = '<option value="">Todos los servicios</option>' + EF_ESP.map(x => `<option value="${x.id}">${x.nombre}</option>`).join('') + servicios.map(x => `<option value="${x.id}">${esc(x.nombre)}${x.activo ? '' : ' (inactivo)'}</option>`).join(''); if ([...sp.options].some(o => o.value === v)) sp.value = v; }
+  pintarEF();
+}
+function pintarEF() {
+  const q = norm($('#efQ').value.trim()), sv = $('#efServ').value, tu = $('#efTurno').value, es = $('#efEst').value;
+  const base = efFilas.filter(f => (!sv || String(f.servicio_id) === sv) && (!tu || f.turno === tu) && (!q || norm(f.nombre).includes(q) || norm(f.puesto || '').includes(q)));
+  // Los contadores respetan servicio, turno y búsqueda (no el filtro de estatus)
+  $('#efAct').textContent = base.filter(f => efTipo(f) === 'act').length;
+  $('#efVac').textContent = base.filter(f => efTipo(f) === 'vac').length;
+  const ord = { act: 0, vac: 1 };
+  const lista = base.filter(f => !es || efTipo(f) === es)
+    .sort((a, b) => efServ(a.servicio_id).localeCompare(efServ(b.servicio_id), 'es') || EF_TURNOS.indexOf(a.turno) - EF_TURNOS.indexOf(b.turno) || (ord[efTipo(a)] - ord[efTipo(b)]) || a.nombre.localeCompare(b.nombre, 'es'));
+  efVista = lista;
+  $('#efSub').textContent = `Mostrando ${lista.length} de ${efFilas.length} posiciones`;
+  const B = $('#efBody');
+  if (!efFilas.length) { B.innerHTML = '<tr><td colspan="5" class="empty">Todavía no hay posiciones. Toca <b>+ Agregar</b> para empezar.</td></tr>'; return; }
+  if (!lista.length) { B.innerHTML = '<tr><td colspan="5" class="empty">Ninguna posición coincide con los filtros.</td></tr>'; return; }
+  B.innerHTML = lista.map(f => `<tr>
+    <td>${f.vacante ? '<span class="tag bad">Vacante</span>' : `<b style="font-weight:600">${esc(f.nombre)}</b>`}</td>
+    <td>${esc(f.puesto || '')}</td><td class="mono">${esc(f.turno || '—')}</td><td>${esc(efServ(f.servicio_id))}</td>
+    <td style="text-align:right;white-space:nowrap"><button class="btn sm" type="button" data-efe="${f.id}">Editar</button> <button class="btn sm" type="button" data-efd="${f.id}" style="color:var(--bad)">Eliminar</button></td></tr>`).join('');
+  $$('#efBody [data-efe]').forEach(b => b.onclick = () => abrirEF(efFilas.find(x => x.id === b.dataset.efe)));
+  $$('#efBody [data-efd]').forEach(b => b.onclick = () => borrarEF(efFilas.find(x => x.id === b.dataset.efd)));
+}
+['#efQ', '#efServ', '#efTurno', '#efEst'].forEach(sel => { $(sel).oninput = pintarEF; $(sel).onchange = pintarEF; });
+
+function abrirEF(f) {
+  efEdit = f || null;
+  $('#efTitulo').textContent = f ? 'Editar posición' : 'Agregar a la plantilla';
+  $('#efOtro').hidden = !!f;
+  const activos = empleados.filter(e => e.activo || (f && String(e.id) === String(f.empleado_id))).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  $('#efNombre').innerHTML = `<option value="${VAC}">Vacante</option>` + activos.map(e => `<option value="${e.id}">${esc(e.nombre)}${e.numero ? ' · #' + esc(e.numero) : ''}</option>`).join('');
+  $('#efServF').innerHTML = '<option value="">Sin asignar</option>' + EF_ESP.map(x => `<option value="${x.id}">${x.nombre}</option>`).join('') + servicios.filter(x => x.activo || (f && String(x.id) === String(f.servicio_id))).map(x => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
+  $('#efNombre').value = f ? (f.vacante ? VAC : String(f.empleado_id)) : VAC;
+  $('#efPuesto').value = f ? f.puesto || '' : '';
+  $('#efTurnoF').value = f ? f.turno || '' : '';
+  $('#efServF').value = f ? f.servicio_id || '' : ($('#efServ').value || '');
+  $('#efMsg').hidden = true; $('#efGuardar').disabled = false;
+  $('#dEF').showModal();
+}
+// Al elegir un elemento nuevo, propone su puesto, turno y servicio (si el campo está vacío)
+$('#efNombre').onchange = () => {
+  if (efEdit) return;
+  const e = empleados.find(x => String(x.id) === $('#efNombre').value); if (!e) return;
+  if (!$('#efPuesto').value.trim()) $('#efPuesto').value = e.puesto || '';
+  if (!$('#efTurnoF').value && EF_TURNOS.includes(e.turno)) $('#efTurnoF').value = e.turno;
+  if (!$('#efServF').value && e.servicio_base_id) $('#efServF').value = e.servicio_base_id;
+};
+$('#efNuevo').onclick = () => abrirEF(null);
+$('#efCancel').onclick = () => $('#dEF').close();
+
+async function guardarEF(otro) {
+  const m = t => { $('#efMsg').textContent = t; $('#efMsg').hidden = false; };
+  const v = $('#efNombre').value, vac = v === VAC, e = vac ? null : empleados.find(x => String(x.id) === v);
+  const fila = { nombre: vac ? 'Vacante' : (e ? e.nombre : ''), empleado_id: vac ? null : v, vacante: vac, puesto: $('#efPuesto').value.trim().replace(/\s+/g, ' '), turno: $('#efTurnoF').value || null, servicio_id: $('#efServF').value || null };
+  if (!fila.puesto) return m('Escribe el puesto.');
+  if (!fila.turno) return m('Elige el turno.');
+  if (!fila.servicio_id) return m('Elige el servicio.');
+  $('#efGuardar').disabled = true; $('#efOtro').disabled = true;
+  try {
+    const { error } = efEdit ? await sb.from('plantilla_ef').update(fila).eq('id', efEdit.id) : await sb.from('plantilla_ef').insert(fila);
+    if (error) throw error;
+    await cargarEF();
+    if (otro) { const sv = fila.servicio_id, tu = fila.turno; abrirEF(null); $('#efServF').value = sv; $('#efTurnoF').value = tu; $('#efPuesto').focus(); }
+    else $('#dEF').close();
+  } catch (err) { m('No se pudo guardar: ' + (/plantilla_ef|schema cache|does not exist/i.test(err.message || '') ? 'falta correr sql/13_plantilla_ef.sql en Supabase.' : err.message)); }
+  finally { $('#efGuardar').disabled = false; $('#efOtro').disabled = false; }
+}
+$('#fEF').addEventListener('submit', ev => { ev.preventDefault(); guardarEF(false); });
+$('#efOtro').onclick = () => guardarEF(true);
+
+async function borrarEF(f) {
+  if (!f) return;
+  if (!confirm(`¿Eliminar esta posición de la plantilla?\n\n${f.vacante ? 'Vacante' : f.nombre}\n${f.puesto || ''} · ${f.turno || ''}\n${efServ(f.servicio_id)}\n\nNo borra al elemento ni sus registros de asistencia.`)) return;
+  const { error } = await sb.from('plantilla_ef').delete().eq('id', f.id);
+  if (error) { alert('No se pudo eliminar: ' + error.message); return; }
+  await cargarEF();
+}
+
+/* =================== BORRADOS =================== */
+let borrados = [];
+async function cargarBorrados() {
+  const B = $('#bBody');
+  B.innerHTML = '<tr><td colspan="8" class="empty">Cargando…</td></tr>';
+  const { data, error } = await sb.rpc('listar_registros_borrados', { p_dias: +$('#bDias').value });
+  if (error) {
+    const m = error.message || '';
+    B.innerHTML = `<tr><td colspan="8" class="empty">No se pudo cargar: ${esc(/listar_registros_borrados|schema cache/i.test(m) ? 'falta correr sql/9_registros_borrados.sql en Supabase.' : m)}</td></tr>`;
+    return;
+  }
+  borrados = data || [];
+  $('#bVivo').textContent = `${borrados.length} borrado${borrados.length === 1 ? '' : 's'}`;
+  if (!borrados.length) { B.innerHTML = '<tr><td colspan="8" class="empty">No hay registros borrados en este periodo.</td></tr>'; return; }
+  B.innerHTML = borrados.map((r, i) => {
+    const d = new Date(r.fecha_hora), b = new Date(r.borrado_en);
+    return `<tr>
+      <td><button class="thumb" type="button" data-i="${i}">${r.foto_path ? '…' : '—'}</button></td>
+      <td class="mono">${fFecha.format(d)}<div>${fHora.format(d)}</div></td>
+      <td><span class="pill ${esc(r.tipo)}">${esc(r.tipo)}</span></td>
+      <td class="mono">${esc(r.turno || '—')}</td>
+      <td><b style="font-weight:600">${esc(r.empleado || '—')}</b><div class="sub" style="font-size:13px">${esc(r.puesto || '')}</div></td>
+      <td>${esc(r.servicio || '—')}</td>
+      <td class="mono">${fFecha.format(b)} ${fHM.format(b)}<div class="sub" style="font-size:12px;font-family:var(--body)">${esc(r.borrado_por || '')}</div></td>
+      <td style="text-align:right"><button class="btn sm" type="button" data-rest="${i}">Restaurar</button></td></tr>`;
+  }).join('');
+  $$('#bBody button[data-rest]').forEach(b => b.onclick = () => restaurarRegistro(borrados[+b.dataset.rest]));
+  const get = await urlsFirmadas(borrados.map(r => r.foto_path));
+  $$('#bBody .thumb').forEach(b => { const r = borrados[+b.dataset.i]; const u = r && get(r.foto_path); if (u) { b.innerHTML = `<img src="${u}" alt="Foto" loading="lazy">`; b.onclick = () => verFoto(u); } });
+}
+async function restaurarRegistro(r) {
+  if (!r) return;
+  const d = new Date(r.fecha_hora);
+  if (!confirm(`¿Restaurar este registro?\n\n${r.tipo} · ${r.empleado}\n${r.servicio}\n${fFecha.format(d)} ${fHora.format(d)}\n\nVuelve a aparecer en Asistencia, reportes y cobertura.`)) return;
+  const { error } = await sb.rpc('restaurar_registro', { p_id: String(r.id) });
+  if (error) {
+    const m = error.message || '';
+    alert('No se pudo restaurar: ' + (/NO_ADMIN/.test(m) ? 'esta cuenta no es administrador.' : /REGISTRO_NO_ENCONTRADO/.test(m) ? 'el registro ya no está en borrados.' : /restaurar_registro|schema cache/i.test(m) ? 'falta correr sql/9_registros_borrados.sql en Supabase.' : m));
+    return;
+  }
+  await cargarBorrados(); cargarRegistros();
+}
+$('#bDias').onchange = cargarBorrados;
+$('#bRecargar').onclick = cargarBorrados;
+
+// Refresca lo que esté a la vista (Asistencia, Cobertura, Nocturna, Estado de fuerza).
+function refrescarVivo() {
+  cargarRegistros();
+  if (!$('#secCobertura').hidden && (cobNoche || $('#kFecha').value === hoyISO())) cargarCob();
+  if (!$('#secNocturna').hidden) cargarNoc();
+}
+let vivoIntervalo = null;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && canal) refrescarVivo(); });   // al volver a la pestaña o desbloquear el celular
+function escucharEnVivo() {
+  if (canal) sb.removeChannel(canal);
+  let t = null;
+  canal = sb.channel('registros-vivo')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'registros' }, () => { clearTimeout(t); t = setTimeout(refrescarVivo, 800); })
+    .subscribe();
+  clearInterval(vivoIntervalo); vivoIntervalo = setInterval(refrescarVivo, 60000);   // respaldo por si se corta la conexión en vivo
+}
+
+/* ---------- reportes por turno ---------- */
+function progreso(t) { const p = $('#aProg'); p.hidden = !t; p.textContent = t || ''; }
+async function datosTurnos() {
+  const p = periodo();
+  progreso('Armando turnos…');
+  const { data, error } = await sb.rpc('reporte_turnos', { p_desde: p.desde, p_hasta: p.hasta, p_servicio: p.servicio });
+  if (error) throw error;
+  // Orden de los reportes (PDF y Excel): del día más antiguo al más reciente; dentro del día, por hora de entrada.
+  const horaT = t => t.entrada || t.salida || '';
+  const turnos = (data || []).filter(t => coincideEmp(t, p.emp))
+    .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || horaT(a).localeCompare(horaT(b)) || String(a.empleado).localeCompare(String(b.empleado), 'es'));
+  const fotos = await bajarFotos(turnos.flatMap(t => [t.entrada_foto, t.salida_foto]), (h, n) => progreso(`Descargando fotos ${h} de ${n}…`));
+  return { p, turnos, fotos };
+}
+function obsTurno(t) {
+  const o = [];
+  if (t.cubre) o.push('Cubre (base ' + (t.servicio_base || 'sin asignar') + ')');
+  if (!t.salida) o.push('Sin salida'); if (!t.entrada) o.push('Sin entrada');
+  if (t.entrada_fuera) o.push('Entrada fuera de zona (' + distTxt(t.entrada_dist) + ')');
+  if (t.salida_fuera) o.push('Salida fuera de zona (' + distTxt(t.salida_dist) + ')');
+  return o.join(' · ');
+}
+function horaTurno(ts, ref) { if (!ts) return ''; const d = new Date(ts); const dia = fDiaISO.format(d); return fHM.format(d) + (ref && dia !== ref ? ` (${fechaCorta(dia).slice(0, 5)})` : ''); }
+const etiquetaServ = p => (p.servicio ? nombreServ(p.servicio) : 'Todos los servicios') + (p.emp ? ' · ' + etiquetaFiltroEmp(p) : '');
+
+$('#aExcel').onclick = async () => {
+  const btn = $('#aExcel'); btn.disabled = true;
+  try {
+    const { p, turnos, fotos } = await datosTurnos();
+    if (!turnos.length) { progreso('No hay turnos en este periodo.'); return; }
+    progreso('Generando Excel…');
+    const wb = new ExcelJS.Workbook(); wb.creator = 'SISERO';
+    const ws = wb.addWorksheet('Turnos', { views: [{ state: 'frozen', ySplit: 4 }] });
+    ws.mergeCells('A1:M1'); ws.getCell('A1').value = 'SISERO · Reporte de asistencia por turno';
+    ws.getCell('A1').font = { bold: true, size: 15, color: { argb: 'FF0B2C55' } };
+    ws.mergeCells('A2:M2'); ws.getCell('A2').value = `${etiquetaServ(p)} · del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)} · generado ${fGen.format(new Date())}`;
+    ws.getCell('A2').font = { color: { argb: 'FF5B6470' } };
+    const cols = [['Elemento', 28], ['No.', 9], ['Puesto', 18], ['Servicio', 20], ['Servicio base', 20], ['Turno', 10], ['Fecha', 12], ['Entrada', 12], ['Foto entrada', 13], ['Salida', 14], ['Foto salida', 13], ['Horas', 9], ['Observaciones', 40]];
+    ws.columns = cols.map(([h, w]) => ({ width: w }));
+    const head = ws.getRow(4); head.values = cols.map(c => c[0]); head.height = 22;
+    head.eachCell(c => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B2C55' } }; c.alignment = { vertical: 'middle' }; });
+    const FOTO = 78;
+    turnos.forEach((t, i) => {
+      const row = ws.getRow(5 + i);
+      row.values = [t.empleado, t.numero || '', t.puesto, t.servicio, t.servicio_base || '', t.turno || '', fechaCorta(t.fecha), horaTurno(t.entrada, t.fecha), '', horaTurno(t.salida, t.fecha) || 'Sin salida', '', durTxt(t.minutos), obsTurno(t)];
+      row.height = FOTO * 0.78; row.alignment = { vertical: 'middle', wrapText: true };
+      if (!t.salida) row.getCell(10).font = { color: { argb: 'FFB3261E' }, bold: true };
+      if (!t.entrada) row.getCell(8).value = 'Sin entrada';
+      [[t.entrada_foto, 8], [t.salida_foto, 10]].forEach(([path, col]) => {
+        const f = fotos.get(path); if (!f) return;
+        const k = (FOTO - 6) / Math.max(f.w, f.h);
+        const id = wb.addImage({ base64: f.d, extension: 'jpeg' });
+        ws.addImage(id, { tl: { col: col + 0.08, row: 4 + i + 0.06 }, ext: { width: Math.round(f.w * k), height: Math.round(f.h * k) }, editAs: 'oneCell' });
+      });
+    });
+    const buf = await wb.xlsx.writeBuffer();
+    descargar(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `SISERO_asistencia_${archivo(etiquetaServ(p))}_${p.desde}_${p.hasta}.xlsx`);
+    progreso('');
+  } catch (e) { progreso('No se pudo generar el Excel: ' + e.message); }
+  finally { btn.disabled = false; }
+};
+
+let logos = null;
+async function cargarLogos() { if (logos) return logos; const [ic, tx] = await Promise.all([aDataUrl('../assets/sisero-icono.png'), aDataUrl('../assets/sisero-texto.png')]); logos = { ic, tx, icm: await medidas(ic), txm: await medidas(tx) }; return logos; }
+
+$('#aPdf').onclick = async () => {
+  const btn = $('#aPdf'); btn.disabled = true;
+  try {
+    const [{ p, turnos, fotos }, L] = await Promise.all([datosTurnos(), cargarLogos()]);
+    if (!turnos.length) { progreso('No hay turnos en este periodo.'); return; }
+    progreso('Generando PDF…');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 12;
+    const navy = [11, 44, 85], muted = [91, 100, 112];
+    // Encabezado
+    const ih = 15, iw = ih * L.icm.w / L.icm.h; doc.addImage(L.ic, 'PNG', M, M, iw, ih);
+    const th = 5.2, tw = th * L.txm.w / L.txm.h; doc.addImage(L.tx, 'PNG', M + iw + 4, M + 2.5, tw, th);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...muted);
+    doc.text('SEGURIDAD PRIVADA · CONTROL DE ASISTENCIA', M + iw + 4, M + 12.5);
+    doc.text(`Generado: ${fGen.format(new Date())}`, W - M, M + 5, { align: 'right' });
+    doc.setDrawColor(...navy); doc.setLineWidth(0.9); doc.line(M, M + 19, W - M, M + 19);
+    doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(17); doc.setTextColor(...navy);
+    doc.text('Reporte de asistencia', M, M + 28);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(20, 26, 34);
+    doc.text(`${etiquetaServ(p)} · del ${fechaCorta(p.desde)} al ${fechaCorta(p.hasta)}`, M, M + 34);
+    const svc = p.servicio && servicios.find(s => s.id === p.servicio);
+    if (svc && svc.cliente) { doc.setTextColor(...muted); doc.text('Cliente: ' + svc.cliente, W - M, M + 34, { align: 'right' }); }
+    // Resumen
+    const totMin = turnos.reduce((a, t) => a + (t.minutos || 0), 0);
+    const res = [['TURNOS', String(turnos.length), navy], ['HORAS TOTALES', `${Math.round(totMin / 60)} h`, [47, 106, 163]], ['COBERTURAS', String(turnos.filter(t => t.cubre).length), [154, 91, 0]], ['SIN SALIDA', String(turnos.filter(t => !t.salida).length), [179, 38, 30]]];
+    const bw = (W - 2 * M - 9) / 4, by = M + 39;
+    res.forEach(([k, v, c], i) => {
+      const x = M + i * (bw + 3); doc.setDrawColor(213, 219, 227); doc.setLineWidth(0.3); doc.roundedRect(x, by, bw, 15, 1.5, 1.5);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); doc.setTextColor(...muted); doc.text(k, x + 3, by + 5);
+      doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(14); doc.setTextColor(...c); doc.text(v, x + 3, by + 12.2);
+    });
+    // Tabla
+    const deFila = new Map();
+    const body = turnos.map(t => { const fila = [
+      t.empleado + '\n' + t.puesto + (t.cubre ? '\nCubre · base ' + (t.servicio_base || 'sin asignar') : '') + (p.servicio ? '' : '\n' + t.servicio),
+      fechaCorta(t.fecha) + (t.turno ? '\n' + t.turno : ''), '', t.entrada ? horaTurno(t.entrada, t.fecha) : 'Sin entrada', '', t.salida ? horaTurno(t.salida, t.fecha) : 'Sin salida', durTxt(t.minutos)
+    ]; deFila.set(fila, t); return fila; });
+    doc.autoTable({
+      startY: by + 20, margin: { left: M, right: M, top: 14, bottom: 14 },
+      head: [['Elemento', 'Fecha / turno', 'Foto', 'Entrada', 'Foto', 'Salida', 'Horas']], body,
+      theme: 'grid', rowPageBreak: 'avoid',
+      styles: { font: 'helvetica', fontSize: 8.6, cellPadding: 1.8, valign: 'middle', lineColor: [213, 219, 227], lineWidth: 0.2, textColor: [20, 26, 34] },
+      headStyles: { fillColor: navy, textColor: 255, fontStyle: 'bold' },
+      bodyStyles: { minCellHeight: 24 },
+      columnStyles: { 0: { cellWidth: 'auto' }, 1: { cellWidth: 21 }, 2: { cellWidth: 20 }, 3: { cellWidth: 22, fontStyle: 'bold', textColor: [47, 106, 163] }, 4: { cellWidth: 20 }, 5: { cellWidth: 24, fontStyle: 'bold', textColor: [63, 68, 75] }, 6: { cellWidth: 15, halign: 'right', fontStyle: 'bold' } },
+      didParseCell: d => {
+        if (d.section === 'head' && (d.column.index === 3)) d.cell.styles.fillColor = [47, 106, 163];
+        if (d.section === 'head' && (d.column.index === 5)) d.cell.styles.fillColor = [63, 68, 75];
+        if (d.section === 'body') {
+          const t = deFila.get(d.row.raw); if (!t) return;
+          if ((d.column.index === 5 && !t.salida) || (d.column.index === 3 && !t.entrada)) d.cell.styles.textColor = [179, 38, 30];
+        }
+      },
+      didDrawCell: d => {
+        if (d.section !== 'body' || (d.column.index !== 2 && d.column.index !== 4)) return;
+        const t = deFila.get(d.row.raw); if (!t) return; const f = fotos.get(d.column.index === 2 ? t.entrada_foto : t.salida_foto);
+        if (!f) return;
+        const maxW = d.cell.width - 3, maxH = d.cell.height - 3, k = Math.min(maxW / f.w, maxH / f.h);
+        const w = f.w * k, h = f.h * k;
+        doc.addImage(f.d, 'JPEG', d.cell.x + (d.cell.width - w) / 2, d.cell.y + (d.cell.height - h) / 2, w, h);
+      }
+    });
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...muted);
+      doc.setDrawColor(213, 219, 227); doc.setLineWidth(0.2); doc.line(M, H - 10, W - M, H - 10);
+      doc.text('SISERO · Reporte generado desde el checador. Las fotos y ubicaciones corresponden al momento de cada registro.', M, H - 6);
+      doc.text(`Página ${i} de ${n}`, W - M, H - 6, { align: 'right' });
+    }
+    doc.save(`SISERO_reporte_${archivo(etiquetaServ(p))}_${p.desde}_${p.hasta}.pdf`);
+    progreso('');
+  } catch (e) { progreso('No se pudo generar el PDF: ' + e.message); }
+  finally { btn.disabled = false; }
+};
+
+/* =================== ASISTENCIA NOCTURNA =================== */
+// La noche del día D: entradas de D 17:00 a D+1 05:00, más los turnos de 24 h que entraron el día D.
+const NOCHE_INI = 17, NOCHE_FIN = 5;
+const horaISO = (d, h) => `${d}T${String(h).padStart(2, '0')}:00:00${offset(d)}`;
+const reqNoche = s => (Array.isArray(s.requeridos_noche) && s.requeridos_noche.length === 7) ? s.requeridos_noche : reqDe(s);
+const serviciosNoche = () => servicios.filter(s => s.nocturno && s.activo);
+const DIA_CORTO = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+let noc = null, nocCargando = false;
+function nocheDefault() { const h = +new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: '2-digit', hour12: false }).format(new Date()) % 24; return h < 12 ? sumaDias(hoyISO(), -1) : hoyISO(); }
+function nProg(t) { const p = $('#nProg'); p.hidden = !t; p.textContent = t || ''; }
+function nocheTxt(D) { const D2 = sumaDias(D, 1); return `Noche del ${DIA_CORTO[dowDe(D)]} ${fechaCorta(D).slice(0, 5)} al ${DIA_CORTO[dowDe(D2)]} ${fechaCorta(D2).slice(0, 5)}`; }
+
+async function cargarNoc() {
+  if (!$('#nFecha').value) $('#nFecha').value = nocheDefault();
+  const opts = serviciosNoche();
+  const sel = $('#nServ'), v = sel.value;
+  sel.innerHTML = '<option value="">Todos los servicios nocturnos</option>' + opts.map(s => `<option value="${s.id}">${esc(s.nombre)}</option>`).join('');
+  if (opts.some(s => s.id === v)) sel.value = v;
+  if (!opts.length) {
+    noc = null; $('#nLista').innerHTML = '<div class="card empty">Todavía no hay servicios nocturnos. Ve a <b>Servicios → Editar</b> y activa <b>“Servicio con turno nocturno”</b> en cada uno (por ejemplo Merza San Ángel, Merza Cedis, Merza Pensión y CPI Lago de Guadalupe).</div>';
+    ['#nReq', '#nPre', '#nFal', '#nTur'].forEach(s => { $(s).textContent = '0'; }); return;
+  }
+  if (nocCargando) return; nocCargando = true;
+  const D = $('#nFecha').value, ids = (sel.value ? [sel.value] : opts.map(s => s.id));
+  try {
+    const { data, error } = await sb.from('v_registros').select('*').in('servicio_id', ids)
+      .gte('fecha_hora', horaISO(D, NOCHE_FIN)).lt('fecha_hora', horaISO(sumaDias(D, 1), 14)).order('fecha_hora', { ascending: true }).limit(5000);
+    if (error) throw error;
+    noc = calcularNoc(D, ids, data || []);
+    nProg(''); await pintarNoc();
+    $('#nVivo').textContent = 'Actualizado ' + fHM.format(new Date());
+  } catch (e) { nProg('No se pudo cargar la asistencia nocturna: ' + (/nocturno|requeridos_noche/.test(e.message) ? 'falta correr sql/7_nocturna.sql en Supabase.' : e.message)); }
+  finally { nocCargando = false; }
+}
+
+function calcularNoc(D, ids, regs) {
+  const ini = new Date(horaISO(D, NOCHE_INI)).getTime(), fin = new Date(horaISO(sumaDias(D, 1), NOCHE_FIN)).getTime(), dia = new Date(horaISO(D, NOCHE_FIN)).getTime();
+  const dow = dowDe(D);
+  const grupos = ids.map(id => {
+    const s = servicios.find(x => x.id === id), req = reqFestNoche(s, D, reqNoche(s)[dow] || 0);
+    const vistos = new Set(), filas = [];
+    regs.filter(r => r.servicio_id === id && r.tipo === 'Entrada').forEach(r => {
+      const t = new Date(r.fecha_hora).getTime();
+      const deNoche = t >= ini && t < fin, de24 = t >= dia && t < ini && /^24/.test(r.turno || '');
+      if (!(deNoche || de24) || vistos.has(r.empleado_id)) return;
+      vistos.add(r.empleado_id);
+      const sal = regs.find(x => x.tipo === 'Salida' && x.empleado_id === r.empleado_id && x.servicio_id === id && new Date(x.fecha_hora).getTime() > t && new Date(x.fecha_hora).getTime() - t < 30 * 3600e3);
+      filas.push({ ent: r, sal, min: sal ? Math.round((new Date(sal.fecha_hora) - t) / 60000) : null });
+    });
+    return { s, req, filas, pres: filas.length, faltan: Math.max(req - filas.length, 0) };
+  });
+  const sum = k => grupos.reduce((a, g) => a + g[k], 0);
+  return { D, grupos, req: sum('req'), pres: sum('pres'), faltan: sum('faltan'), enTurno: grupos.reduce((a, g) => a + g.filas.filter(f => !f.sal).length, 0) };
+}
+
+function obsNoc(f) {
+  const o = [], r = f.ent;
+  if (r.cubre) o.push(['warn', 'Cubre · base ' + (r.servicio_base || 'sin asignar')]);
+  if (r.fuera_zona) o.push(['warn', 'Entrada fuera de zona · ' + distTxt(r.distancia_m)]);
+  if (f.sal && f.sal.fuera_zona) o.push(['warn', 'Salida fuera de zona · ' + distTxt(f.sal.distancia_m)]);
+  if (r.diferido) o.push(['mut', 'Entrada sin señal']);
+  return o;
+}
+async function pintarNoc() {
+  const c = noc; if (!c) return;
+  $('#nSub').textContent = `${nocheTxt(c.D)} · entradas de ${NOCHE_INI}:00 a 0${NOCHE_FIN}:00 y turnos de 24 h del día`;
+  $('#nReq').textContent = c.req; $('#nPre').textContent = c.pres; $('#nFal').textContent = c.faltan; $('#nTur').textContent = c.enTurno;
+  const L = $('#nLista');
+  L.innerHTML = c.grupos.map((g, gi) => {
+    const [txt, cls] = g.req === 0 && !g.pres ? ['Sin elementos de noche', 'mut'] : g.faltan ? [`Faltan ${g.faltan}`, 'bad'] : g.pres > g.req ? [`${g.pres - g.req} de más`, 'warn'] : ['Completo', 'ok'];
+    return `<div class="card" style="overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)">
+        <div style="min-width:0"><b style="font-size:17px">${esc(g.s.nombre)}</b><div class="sub" style="font-size:13px">${esc(g.s.cliente || '')}</div></div>
+        <div style="display:flex;align-items:baseline;gap:12px"><span class="tag ${cls}">${txt}</span><b style="font-family:var(--display);font-style:italic;font-weight:800;font-size:26px">${g.pres}<span style="font-size:16px;color:var(--muted)"> / ${g.req}</span></b></div>
+      </div>
+      <div class="tablebox"><table style="min-width:860px">
+        <thead><tr><th>Foto</th><th>Elemento</th><th>Turno</th><th>Entrada</th><th>Foto</th><th>Salida</th><th>Horas</th><th>Observaciones</th></tr></thead>
+        <tbody>${g.filas.length ? g.filas.map((f, i) => `<tr>
+          <td><button class="thumb" type="button" data-p="${esc(f.ent.foto_path || '')}">${f.ent.foto_path ? '…' : '—'}</button></td>
+          <td><b style="font-weight:600">${esc(f.ent.empleado)}</b><div class="sub" style="font-size:13px">${esc(f.ent.puesto)}</div></td>
+          <td class="mono">${esc(f.ent.turno || '—')}</td>
+          <td class="mono" data-bn="${gi}:${i}:e" style="color:var(--blue);font-weight:600">${horaTurno(f.ent.fecha_hora, c.D)}</td>
+          <td>${f.sal ? `<button class="thumb" type="button" data-p="${esc(f.sal.foto_path || '')}">${f.sal.foto_path ? '…' : '—'}</button>` : ''}</td>
+          <td${f.sal ? ` data-bn="${gi}:${i}:s"` : ''}>${f.sal ? `<span class="mono" style="font-weight:600">${horaTurno(f.sal.fecha_hora, c.D)}</span>` : '<span class="tag ok">En turno</span>'}</td>
+          <td class="mono">${durTxt(f.min)}</td>
+          <td>${obsNoc(f).map(([k, t]) => `<div class="tag ${k}">${esc(t)}</div>`).join('') || '<span class="tag mut">—</span>'}</td></tr>`).join('')
+        : `<tr><td colspan="8" class="empty">${g.req ? 'Nadie ha checado entrada esta noche.' : 'Este servicio no requiere elementos esta noche.'}</td></tr>`}</tbody>
+      </table></div></div>`;
+  }).join('');
+  $$('#nLista td[data-bn]').forEach(td => { const [gi, i, k] = td.dataset.bn.split(':'); const f = c.grupos[+gi].filas[+i]; armarBorrado(td, k === 'e' ? f.ent : f.sal); });
+  const paths = c.grupos.flatMap(g => g.filas.flatMap(f => [f.ent.foto_path, f.sal && f.sal.foto_path]));
+  const get = await urlsFirmadas(paths);
+  $$('#nLista .thumb[data-p]').forEach(b => { const u = b.dataset.p && get(b.dataset.p); if (u) { b.innerHTML = `<img src="${u}" alt="Foto" loading="lazy">`; b.onclick = () => verFoto(u); } });
+}
+$('#nFecha').onchange = cargarNoc;
+$('#nServ').onchange = cargarNoc;
+$('#nHoy').onclick = () => { $('#nFecha').value = nocheDefault(); cargarNoc(); };
+$('#nAnt').onclick = () => { $('#nFecha').value = sumaDias($('#nFecha').value || nocheDefault(), -1); cargarNoc(); };
+$('#nSig').onclick = () => { $('#nFecha').value = sumaDias($('#nFecha').value || nocheDefault(), 1); cargarNoc(); };
+
+$('#nPdf').onclick = async () => {
+  const btn = $('#nPdf'); btn.disabled = true;
+  try {
+    await cargarNoc(); const c = noc; if (!c) return;
+    const filas = c.grupos.flatMap(g => g.filas);
+    nProg('Descargando fotos…');
+    const [fotos, L] = await Promise.all([bajarFotos(filas.flatMap(f => [f.ent.foto_path, f.sal && f.sal.foto_path]), (h, n) => nProg(`Descargando fotos ${h} de ${n}…`)), cargarLogos()]);
+    nProg('Generando PDF…');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 12;
+    const navy = [11, 44, 85], muted = [91, 100, 112], ok = [29, 122, 74], bad = [179, 38, 30], blue = [47, 106, 163], ink = [20, 26, 34], line = [213, 219, 227];
+    const ih = 15, iw = ih * L.icm.w / L.icm.h; doc.addImage(L.ic, 'PNG', M, M, iw, ih);
+    const th = 5.2, tw = th * L.txm.w / L.txm.h; doc.addImage(L.tx, 'PNG', M + iw + 4, M + 2.5, tw, th);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...muted);
+    doc.text('SEGURIDAD PRIVADA · CONTROL DE ASISTENCIA', M + iw + 4, M + 12.5);
+    doc.text(`Generado: ${fGen.format(new Date())}`, W - M, M + 5, { align: 'right' });
+    doc.setDrawColor(...navy); doc.setLineWidth(0.9); doc.line(M, M + 19, W - M, M + 19);
+    doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(17); doc.setTextColor(...navy); doc.text('Asistencia nocturna', M, M + 28);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...ink);
+    doc.text(`${$('#nServ').value ? nombreServ($('#nServ').value) : 'Servicios nocturnos'} · ${nocheTxt(c.D)}`, M, M + 34);
+    const res = [['REQUERIDOS DE NOCHE', c.req, navy], ['PRESENTES', c.pres, ok], ['FALTAN', c.faltan, bad], ['SIGUEN EN TURNO', c.enTurno, blue]];
+    const bw = (W - 2 * M - 9) / 4, by = M + 39;
+    res.forEach(([k, v, col], i) => { const x = M + i * (bw + 3); doc.setDrawColor(...line); doc.setLineWidth(0.3); doc.roundedRect(x, by, bw, 15, 1.5, 1.5); doc.setFillColor(...col); doc.rect(x, by, bw, 1.2, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); doc.setTextColor(...muted); doc.text(k, x + 3, by + 6); doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(14); doc.setTextColor(...col); doc.text(String(v), x + 3, by + 12.6); });
+    let y = by + 23;
+    c.grupos.forEach(g => {
+      if (y > H - 50) { doc.addPage(); y = M + 6; }
+      doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(12); doc.setTextColor(...navy); doc.text(g.s.nombre, M, y);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...(g.faltan ? bad : ok));
+      doc.text(`${g.pres} / ${g.req}${g.faltan ? ' · faltan ' + g.faltan : ' · completo'}`, W - M, y, { align: 'right' });
+      const deFila = new Map();
+      const body = g.filas.map(f => { const fila = [f.ent.empleado + '\n' + f.ent.puesto + (f.ent.cubre ? '\nCubre · base ' + (f.ent.servicio_base || 'sin asignar') : ''), f.ent.turno || '', '', horaTurno(f.ent.fecha_hora, c.D), '', f.sal ? horaTurno(f.sal.fecha_hora, c.D) : 'En turno', durTxt(f.min)]; deFila.set(fila, f); return fila; });
+      doc.autoTable({
+        startY: y + 2.5, margin: { left: M, right: M, top: 14, bottom: 14 },
+        head: [['Elemento', 'Turno', 'Foto', 'Entrada', 'Foto', 'Salida', 'Horas']],
+        body: body.length ? body : [[{ content: g.req ? 'Nadie checó entrada esta noche' : 'No requiere elementos esta noche', colSpan: 7, styles: { halign: 'center', textColor: muted, minCellHeight: 8 } }]],
+        theme: 'grid', rowPageBreak: 'avoid',
+        styles: { font: 'helvetica', fontSize: 8.6, cellPadding: 1.8, valign: 'middle', lineColor: line, lineWidth: 0.2, textColor: ink },
+        headStyles: { fillColor: navy, textColor: 255, fontStyle: 'bold' }, bodyStyles: { minCellHeight: body.length ? 24 : 8 },
+        columnStyles: { 1: { cellWidth: 18 }, 2: { cellWidth: 20 }, 3: { cellWidth: 22, fontStyle: 'bold', textColor: blue }, 4: { cellWidth: 20 }, 5: { cellWidth: 24, fontStyle: 'bold' }, 6: { cellWidth: 15, halign: 'right', fontStyle: 'bold' } },
+        didParseCell: d => { const f = d.section === 'body' && deFila.get(d.row.raw); if (f && d.column.index === 5 && !f.sal) d.cell.styles.textColor = ok; },
+        didDrawCell: d => {
+          if (d.section !== 'body' || (d.column.index !== 2 && d.column.index !== 4)) return;
+          const f = deFila.get(d.row.raw); if (!f) return; const ph = fotos.get(d.column.index === 2 ? f.ent.foto_path : f.sal && f.sal.foto_path); if (!ph) return;
+          const k = Math.min((d.cell.width - 3) / ph.w, (d.cell.height - 3) / ph.h), w = ph.w * k, h = ph.h * k;
+          doc.addImage(ph.d, 'JPEG', d.cell.x + (d.cell.width - w) / 2, d.cell.y + (d.cell.height - h) / 2, w, h);
+        }
+      });
+      y = doc.lastAutoTable.finalY + 10;
+    });
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...muted); doc.setDrawColor(...line); doc.setLineWidth(0.2); doc.line(M, H - 10, W - M, H - 10);
+      doc.text(`SISERO · Turno nocturno: entradas de ${NOCHE_INI}:00 a 0${NOCHE_FIN}:00 y turnos de 24 h del día.`, M, H - 6); doc.text(`Página ${i} de ${n}`, W - M, H - 6, { align: 'right' }); }
+    doc.save(`SISERO_nocturna_${archivo($('#nServ').value ? nombreServ($('#nServ').value) : 'servicios')}_${c.D}.pdf`);
+    nProg('');
+  } catch (e) { nProg('No se pudo generar el PDF: ' + e.message); }
+  finally { btn.disabled = false; }
+};
+
+/* =================== COBERTURA =================== */
+const TIPOS_INC = ['Falta', 'Incapacidad', 'Vacaciones', 'Vacante', 'Movimiento operativo', 'Otro'];
+const dowDe = iso => (new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7;      // Lunes = 0
+const NOM_DIA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+let cob = null, cobCargando = false, cobNoche = false;
+function modoCob(m) {
+  const n = m === 'noche', cambio = n !== cobNoche || !$('#kFecha').value;
+  cobNoche = n;
+  $('#kTitulo').textContent = n ? 'Cobertura nocturna' : 'Cobertura';
+  $('#kFechaLbl').textContent = n ? 'Noche del día' : 'Día';
+  $('#kHoy').textContent = n ? 'Esta noche' : 'Hoy'; $('#kCompLbl').textContent = n ? 'Requeridos de noche' : 'Requeridos del día';
+  const lista = n ? serviciosNoche() : servicios, sel = $('#kServ'), v = sel.value;
+  sel.innerHTML = `<option value="">${n ? 'Todos los servicios nocturnos' : 'Todos los servicios'}</option>` + lista.map(x => `<option value="${x.id}">${esc(x.nombre)}${x.activo ? '' : ' (inactivo)'}</option>`).join('');
+  if (lista.some(x => x.id === v)) sel.value = v;
+  if (cambio) { $('#kFecha').value = n ? nocheDefault() : hoyISO(); cob = null; }
+  cargarCob();
+}
+const empDe = id => empleados.find(e => e.id === id);
+const esArmado = e => !!e && (e.portacion || /armad/i.test(e.puesto || ''));
+
+async function cargarCob() {
+  if (!$('#kFecha').value) $('#kFecha').value = cobNoche ? nocheDefault() : hoyISO();
+  if (cobNoche && !serviciosNoche().length) { kProg('Todavía no hay servicios nocturnos. Ve a Servicios → Editar y activa “Servicio con turno nocturno”.'); }
+  if (cobCargando) return; cobCargando = true;
+  const D = $('#kFecha').value;
+  try {
+    const [r, i] = await Promise.all([
+      sb.from('v_registros').select('*').gte('fecha_hora', cobNoche ? horaISO(D, NOCHE_FIN) : inicioDia(D)).lt('fecha_hora', cobNoche ? horaISO(sumaDias(D, 1), 14) : inicioDia(sumaDias(D, 1))).order('fecha_hora', { ascending: true }).limit(5000),
+      sb.from('incidencias').select('*').eq('fecha', D).order('creado', { ascending: true })
+    ]);
+    if (r.error) throw r.error;
+    if (i.error) throw new Error(/incidencias/i.test(i.error.message) ? 'Falta correr el archivo sql/6_cobertura.sql en Supabase.' : i.error.message);
+    if (cobNoche) kProg(serviciosNoche().length ? '' : $('#kProg').textContent);
+    cob = calcularCob(D, r.data || [], (i.data || []).filter(x => !cobNoche || x.noche));
+    pintarCob();
+    $('#kVivo').textContent = 'Actualizado ' + fHM.format(new Date());
+  } catch (e) { kProg('No se pudo cargar la cobertura: ' + e.message); }
+  finally { cobCargando = false; }
+}
+function kProg(t) { const p = $('#kProg'); p.hidden = !t; p.textContent = t || ''; }
+
+function calcularCob(D, regs, incs) {
+  const filtro = $('#kServ').value, dow = dowDe(D);
+  if (cobNoche) {   // solo entradas de la noche: 17:00 → 05:00 y turnos de 24 h que entraron ese día
+    const ini = new Date(horaISO(D, NOCHE_INI)).getTime(), fin = new Date(horaISO(sumaDias(D, 1), NOCHE_FIN)).getTime(), dia = new Date(horaISO(D, NOCHE_FIN)).getTime();
+    const vale = x => { const t = new Date(x.fecha_hora).getTime(); return (t >= ini && t < fin) || (t >= dia && t < ini && /^24/.test(x.turno || '')); };
+    const entradasOk = new Set(regs.filter(x => x.tipo === 'Entrada' && vale(x)).map(x => x.id));
+    regs = regs.filter(x => x.tipo !== 'Entrada' || entradasOk.has(x.id));
+  }
+  const filas = (cobNoche ? serviciosNoche() : servicios).filter(s => !filtro || s.id === filtro).map(s => {
+    const req = s.activo ? (cobNoche ? reqFestNoche(s, D, reqNoche(s)[dow] || 0) : reqFest(s, D, reqDe(s)[dow] || 0)) : 0;
+    const primeras = new Map();                       // empleado → primera entrada del día
+    regs.filter(x => x.servicio_id === s.id && x.tipo === 'Entrada').forEach(x => { if (!primeras.has(x.empleado_id)) primeras.set(x.empleado_id, x); });
+    const llegadas = [...primeras.values()].sort((a, b) => a.fecha_hora.localeCompare(b.fecha_hora));
+    const pres = llegadas.length;
+    return { s, req, pres, cubiertos: Math.min(pres, req), faltas: Math.max(req - pres, 0), adicionales: Math.max(pres - req, 0),
+      completo: req > 0 && pres >= req ? llegadas[req - 1].fecha_hora : null, llegadas };
+  }).filter(x => x.req > 0 || x.pres > 0);
+  const t = k => filas.reduce((a, x) => a + x[k], 0);
+  const incF = incs.filter(x => !filtro || x.servicio_id === filtro);
+  // Quién está en turno: última marca del día por empleado y servicio
+  const ultima = new Map(); regs.forEach(x => ultima.set(x.empleado_id + '|' + x.servicio_id, x));
+  const cubren = [];
+  regs.filter(x => x.tipo === 'Entrada' && x.cubre && (!filtro || x.servicio_id === filtro)).forEach(x => {
+    if (cubren.some(c => c.empleado_id === x.empleado_id && c.servicio_id === x.servicio_id)) return;
+    const u = ultima.get(x.empleado_id + '|' + x.servicio_id), inc = incF.find(i => i.cubre_empleado_id === x.empleado_id && i.servicio_id === x.servicio_id);
+    cubren.push({ empleado_id: x.empleado_id, servicio_id: x.servicio_id, nombre: x.empleado, servicio: x.servicio,
+      cubre: inc ? `${inc.tipo}${inc.empleado_id ? ' de ' + ((empDe(inc.empleado_id) || {}).nombre || '') : ''}` : 'Cubre (base ' + (x.servicio_base || 'sin asignar') + ')',
+      estatus: u && u.tipo === 'Salida' ? 'Salió ' + fHM.format(new Date(u.fecha_hora)) : 'En turno desde ' + fHM.format(new Date(x.fecha_hora)) });
+  });
+  incF.filter(i => i.se_cubre && i.cubre_empleado_id && !cubren.some(c => c.empleado_id === i.cubre_empleado_id && c.servicio_id === i.servicio_id)).forEach(i => {
+    const e = empDe(i.cubre_empleado_id), u = ultima.get(i.cubre_empleado_id + '|' + i.servicio_id);
+    cubren.push({ empleado_id: i.cubre_empleado_id, servicio_id: i.servicio_id, nombre: e ? e.nombre : '', servicio: nombreServ(i.servicio_id),
+      cubre: `${i.tipo}${i.empleado_id ? ' de ' + ((empDe(i.empleado_id) || {}).nombre || '') : ''}`,
+      estatus: !u ? 'Sin checar' : u.tipo === 'Salida' ? 'Salió ' + fHM.format(new Date(u.fecha_hora)) : 'En turno' });
+  });
+  const armados = [];
+  filas.forEach(f => f.llegadas.forEach(x => { const e = empDe(x.empleado_id); if (esArmado(e)) armados.push({ servicio: f.s.nombre, nombre: e.nombre, portacion: !!e.portacion }); }));
+  const cuenta = Object.fromEntries(TIPOS_INC.map(k => [k, incF.filter(i => i.tipo === k).length]));
+  cuenta['Tiempos extras'] = incF.filter(i => i.paga_te).length;
+  return { D, filas, comp: t('req'), cub: t('cubiertos'), fal: t('faltas'), adi: t('adicionales'), incs: incF, cubren, armados, cuenta };
+}
+
+function donutSVG(pct) {
+  const r = 52, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, pct));
+  return `<svg width="170" height="170" viewBox="0 0 140 140" role="img" aria-label="${v}% de cobertura"><circle cx="70" cy="70" r="${r}" fill="none" stroke="${v < 100 ? 'var(--bad)' : 'var(--ok)'}" stroke-width="20"/>
+    <circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--ok)" stroke-width="20" stroke-dasharray="${c * v / 100} ${c}" transform="rotate(-90 70 70)"/></svg><b>${v}%</b>`;
+}
+const pctCob = c => c.comp ? Math.round(c.cub / c.comp * 1000) / 10 : (c.adi ? 100 : 0);
+const siNo = v => `<span class="yn ${v ? 'si' : 'no'}">${v ? 'Sí' : 'No'}</span>`;
+
+function pintarCob() {
+  const c = cob; if (!c) return;
+  const hoy = c.D === hoyISO();
+  if (cobNoche) $('#kSub').textContent = `${nocheTxt(c.D)} · elementos que checaron entrada de noche contra los requeridos de noche`;
+  else $('#kSub').textContent = `${NOM_DIA[dowDe(c.D)][0].toUpperCase() + NOM_DIA[dowDe(c.D)].slice(1)} ${fechaCorta(c.D)} · elementos distintos que checaron entrada contra los requeridos del día${hoy ? ' · los turnos de la noche se suman cuando chequen' : ''}`;
+  { const cz = cierres.filter(x => String(x.fecha).slice(0, 10) === c.D); if (cz.length) $('#kSub').textContent += ' · Festivo' + (cz[0].motivo ? ' (' + cz[0].motivo + ')' : '') + ': ' + cz.map(x => (x.servicio_id ? ((servicios.find(v => String(v.id) === String(x.servicio_id)) || {}).nombre || 'un servicio') : 'todos los servicios') + ((x.requeridos || 0) > 0 ? ` trabajan ${x.requeridos}` : ' no abre')).join(', '); }
+  $('#kComp').textContent = c.comp; $('#kCub').textContent = c.cub; $('#kFal').textContent = c.fal; $('#kAdi').textContent = c.adi;
+  $('#kCubPct').textContent = `${pctCob(c)}% de cobertura`;
+  const max = Math.max(1, ...c.filas.map(f => Math.max(f.req, f.pres)));
+  const orden = c.filas.slice().sort((a, b) => b.faltas - a.faltas || a.s.nombre.localeCompare(b.s.nombre, 'es'));
+  $('#kBars').innerHTML = orden.length ? orden.map(f => `<div class="hb"><span class="nm" title="${esc(f.s.nombre)}">${esc(f.s.nombre)}</span>
+    <span class="tr" title="Cubiertos ${f.cubiertos} · Faltas ${f.faltas} · Adicionales ${f.adicionales}"><i style="width:${f.cubiertos / max * 100}%;background:var(--ok)"></i><i style="width:${f.faltas / max * 100}%;background:var(--bad)"></i><i style="width:${f.adicionales / max * 100}%;background:var(--blue)"></i></span>
+    <span class="ct">${f.pres}/${f.req}</span></div>`).join('') : '<div class="empty">Ningún servicio requiere personal este día.</div>';
+  $('#kDonut').innerHTML = donutSVG(pctCob(c));
+  // Incidencias
+  $('#kIncBody').innerHTML = c.incs.length ? c.incs.map(i => { const e = empDe(i.empleado_id), q = empDe(i.cubre_empleado_id); return `<tr>
+    <td><b style="font-weight:600">${esc(i.tipo)}</b></td><td>${esc(nombreServ(i.servicio_id))}</td><td>${e ? esc(e.nombre) : '<span class="tag mut">Vacante</span>'}</td><td>${esc(e ? e.puesto : '')}</td>
+    <td>${esc(i.motivo || '')}</td><td>${siNo(i.se_cubre)}</td><td>${q ? esc(q.nombre) : (i.se_cubre ? '<span class="tag mut">Sin nombre</span>' : '—')}</td><td>${siNo(i.paga_te)}</td>
+    <td style="text-align:right"><button class="btn sm" type="button" data-inc="${i.id}">Editar</button></td></tr>`; }).join('')
+    : '<tr><td colspan="9" class="empty">Sin incidencias este día. Regístralas con “+ Registrar incidencia”.</td></tr>';
+  $$('#kIncBody button[data-inc]').forEach(b => b.onclick = () => abrirInc(c.incs.find(x => x.id === b.dataset.inc)));
+  $('#kCubreBody').innerHTML = c.cubren.length ? c.cubren.map(x => `<tr><td><b style="font-weight:600">${esc(x.nombre)}</b></td><td>${esc(x.servicio)}</td><td>${esc(x.cubre)}</td><td><span class="tag ${/^En turno/.test(x.estatus) ? 'ok' : /Sin/.test(x.estatus) ? 'bad' : 'mut'}">${esc(x.estatus)}</span></td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">Nadie cubrió turnos este día.</td></tr>';
+  const etq = { 'Falta': 'Faltas', 'Incapacidad': 'Incapacidades', 'Vacaciones': 'Vacaciones', 'Vacante': 'Vacantes en turno', 'Movimiento operativo': 'Mov. operativos', 'Otro': 'Otro', 'Tiempos extras': 'Tiempos extras' };
+  $('#kCnt').innerHTML = Object.entries(c.cuenta).map(([k, n]) => `<div><span>${etq[k]}</span><b style="color:${n ? 'var(--ink)' : 'var(--muted)'}">${n}</b></div>`).join('');
+  const tiempo = c.filas.filter(f => f.req > 0).sort((a, b) => (a.completo || 'z').localeCompare(b.completo || 'z') || a.s.nombre.localeCompare(b.s.nombre, 'es'));
+  $('#kTiempoBody').innerHTML = tiempo.length ? tiempo.map(f => `<tr><td>${esc(f.s.nombre)}</td><td class="mono">${f.pres}/${f.req}</td><td>${f.completo ? `<span class="mono" style="font-weight:600">${fHM.format(new Date(f.completo))}</span>` : `<span class="tag bad">Incompleto · faltan ${f.faltas}</span>`}</td></tr>`).join('')
+    : '<tr><td colspan="3" class="empty">Sin servicios con personal requerido.</td></tr>';
+  $('#kArmBody').innerHTML = c.armados.length ? c.armados.map(a => `<tr><td>${esc(a.servicio)}</td><td><b style="font-weight:600">${esc(a.nombre)}</b></td><td>${siNo(a.portacion)}</td></tr>`).join('')
+    : '<tr><td colspan="3" class="empty">Ningún guardia armado checó este día. Marca “Portación de arma” en Elementos.</td></tr>';
+}
+$('#kFecha').onchange = cargarCob;
+$('#kServ').onchange = cargarCob;
+$('#kHoy').onclick = () => { $('#kFecha').value = cobNoche ? nocheDefault() : hoyISO(); cargarCob(); };
+$('#kAnt').onclick = () => { $('#kFecha').value = sumaDias($('#kFecha').value || hoyISO(), -1); cargarCob(); };
+$('#kSig').onclick = () => { $('#kFecha').value = sumaDias($('#kFecha').value || hoyISO(), 1); cargarCob(); };
+
+/* ---------- incidencias ---------- */
+let editI = null;
+function fiQuien() { $('#fiQuienBox').hidden = !$('#fiCubre').checked; }
+function fiTipo() { const v = $('#fiTipo').value === 'Vacante'; $('#fiEmpBox').firstChild.textContent = v ? 'Elemento (vacío = puesto vacante)' : 'Elemento que falta'; }
+$('#fiCubre').onchange = fiQuien; $('#fiTipo').onchange = fiTipo;
+function abrirInc(i) {
+  editI = i || null;
+  $('#fiTitulo').textContent = i ? 'Editar incidencia' : 'Registrar incidencia';
+  $('#fiFecha').value = i ? i.fecha : ($('#kFecha').value || hoyISO());
+  $('#fiTipo').value = i ? i.tipo : 'Falta';
+  $('#fiServ').value = i ? i.servicio_id : ($('#kServ').value || ((cobNoche ? serviciosNoche()[0] : servicios.find(s => s.activo)) || {}).id || '');
+  const e = i && empDe(i.empleado_id), q = i && empDe(i.cubre_empleado_id);
+  $('#fiEmp').value = e ? etiquetaEmp(e) : ''; $('#fiQuien').value = q ? etiquetaEmp(q) : '';
+  $('#fiMotivo').value = i ? i.motivo || '' : ''; $('#fiNotas').value = i ? i.notas || '' : '';
+  $('#fiCubre').checked = !!(i && i.se_cubre); $('#fiTE').checked = !!(i && i.paga_te);
+  $('#fiNoche').checked = i ? !!i.noche : cobNoche; fiNocheVer();
+  $('#fiBorrar').hidden = !i; $('#fiMsg').hidden = true; fiQuien(); fiTipo();
+  $('#dInc').showModal();
+}
+function fiNocheVer() { const s = servicios.find(x => x.id === $('#fiServ').value); $('#fiNocheBox').hidden = !(s && s.nocturno); }
+$('#fiServ').addEventListener('change', fiNocheVer);
+$('#kInc').onclick = () => abrirInc(null);
+$('#fiCancel').onclick = () => $('#dInc').close();
+$('#fInc').onsubmit = async ev => {
+  ev.preventDefault();
+  const msg = t => { $('#fiMsg').hidden = false; $('#fiMsg').textContent = t; };
+  const emp = empPorEtiqueta($('#fiEmp').value), quien = $('#fiCubre').checked ? empPorEtiqueta($('#fiQuien').value) : null, tipo = $('#fiTipo').value;
+  if (!$('#fiFecha').value || !$('#fiServ').value) { msg('Elige la fecha y el servicio.'); return; }
+  if (emp === undefined) { msg('No encontré a ese elemento. Escríbelo y elígelo de la lista.'); return; }
+  if (quien === undefined) { msg('No encontré a quien cubre. Escríbelo y elígelo de la lista.'); return; }
+  if (!emp && tipo !== 'Vacante' && tipo !== 'Otro' && tipo !== 'Movimiento operativo') { msg('Escribe el elemento (o elige “Vacante” si el puesto no tiene a nadie).'); return; }
+  const fila = { fecha: $('#fiFecha').value, servicio_id: $('#fiServ').value, tipo, empleado_id: emp ? emp.id : null, motivo: $('#fiMotivo').value.trim() || null,
+    se_cubre: $('#fiCubre').checked, cubre_empleado_id: quien ? quien.id : null, paga_te: $('#fiTE').checked, notas: $('#fiNotas').value.trim() || null };
+  { const sv = servicios.find(x => x.id === fila.servicio_id); const n = !!(sv && sv.nocturno && $('#fiNoche').checked); if (n || (editI && editI.noche)) fila.noche = n; }
+  const btn = $('#fiGuardar'); btn.disabled = true;
+  try {
+    const r = editI ? await sb.from('incidencias').update(fila).eq('id', editI.id) : await sb.from('incidencias').insert(fila);
+    if (r.error) throw r.error;
+    $('#dInc').close(); if (fila.fecha !== $('#kFecha').value) $('#kFecha').value = fila.fecha; await cargarCob();
+  } catch (e) { msg('No se pudo guardar: ' + (/incidencias/i.test(e.message) && /exist|schema/i.test(e.message) ? 'falta correr sql/6_cobertura.sql en Supabase.' : e.message)); }
+  finally { btn.disabled = false; }
+};
+$('#fiBorrar').onclick = async () => {
+  if (!editI || !confirm('¿Borrar esta incidencia?')) return;
+  const { error } = await sb.from('incidencias').delete().eq('id', editI.id);
+  if (error) { $('#fiMsg').hidden = false; $('#fiMsg').textContent = 'No se pudo borrar: ' + error.message; return; }
+  $('#dInc').close(); await cargarCob();
+};
+
+/* ---------- PDF de cobertura ---------- */
+$('#kPdf').onclick = async () => {
+  const btn = $('#kPdf'); btn.disabled = true;
+  try {
+    await cargarCob(); const c = cob; if (!c) return;
+    kProg('Generando PDF…');
+    const L = await cargarLogos();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+    const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 12;
+    const navy = [11, 44, 85], muted = [91, 100, 112], ok = [29, 122, 74], bad = [179, 38, 30], blue = [47, 106, 163], ink = [20, 26, 34], line = [213, 219, 227];
+    const ih = 15, iw = ih * L.icm.w / L.icm.h; doc.addImage(L.ic, 'PNG', M, M, iw, ih);
+    const th = 5.2, tw = th * L.txm.w / L.txm.h; doc.addImage(L.tx, 'PNG', M + iw + 4, M + 2.5, tw, th);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...muted);
+    doc.text('SEGURIDAD PRIVADA · CONTROL DE ASISTENCIA', M + iw + 4, M + 12.5);
+    doc.text(`Generado: ${fGen.format(new Date())}`, W - M, M + 5, { align: 'right' });
+    doc.setDrawColor(...navy); doc.setLineWidth(0.9); doc.line(M, M + 19, W - M, M + 19);
+    doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(17); doc.setTextColor(...navy);
+    doc.text(cobNoche ? 'Reporte de cobertura nocturna' : 'Reporte de cobertura', M, M + 28);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...ink);
+    const dia = NOM_DIA[dowDe(c.D)];
+    doc.text(`${$('#kServ').value ? nombreServ($('#kServ').value) : (cobNoche ? 'Servicios nocturnos' : 'Todos los servicios')} · ${cobNoche ? nocheTxt(c.D) : dia[0].toUpperCase() + dia.slice(1) + ' ' + fechaCorta(c.D)}`, M, M + 34);
+    // KPIs
+    const res = [['TURNOS COMPROMETIDOS', c.comp, navy], ['TURNOS CUBIERTOS', c.cub, ok], ['FALTAS', c.fal, bad], ['TURNOS ADICIONALES', c.adi, blue], ['% COBERTURA', pctCob(c) + '%', pctCob(c) >= 100 ? ok : bad]];
+    const bw = (W - 2 * M - 12) / 5, by = M + 39;
+    res.forEach(([k, v, col], i) => {
+      const x = M + i * (bw + 3); doc.setDrawColor(...line); doc.setLineWidth(0.3); doc.roundedRect(x, by, bw, 16, 1.5, 1.5);
+      doc.setFillColor(...col); doc.rect(x, by, bw, 1.2, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(6.3); doc.setTextColor(...muted); doc.text(k, x + 3, by + 6);
+      doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(15); doc.setTextColor(...col); doc.text(String(v), x + 3, by + 13.5);
+    });
+    // Barras por servicio
+    let y = by + 24;
+    doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(11.5); doc.setTextColor(...navy); doc.text('Cobertura por servicio', M, y);
+    [['Cubiertos', ok], ['Faltas', bad], ['Adicionales', blue]].forEach(([t, col], i) => { const x = W - M - 75 + i * 25; doc.setFillColor(...col); doc.rect(x, y - 2.6, 3, 3, 'F'); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...muted); doc.text(t, x + 4.2, y); });
+    y += 4;
+    const filas = c.filas.slice().sort((a, b) => b.faltas - a.faltas || a.s.nombre.localeCompare(b.s.nombre, 'es'));
+    const max = Math.max(1, ...filas.map(f => Math.max(f.req, f.pres))), nx = M + 52, bwid = W - M - 16 - nx;
+    filas.forEach(f => {
+      if (y > H - 22) { doc.addPage(); y = M + 6; }
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...ink);
+      doc.text(doc.splitTextToSize(f.s.nombre, 50)[0], M, y + 3.3);
+      doc.setFillColor(238, 241, 245); doc.rect(nx, y, bwid, 4.4, 'F');
+      let x = nx; [[f.cubiertos, ok], [f.faltas, bad], [f.adicionales, blue]].forEach(([n, col]) => { if (!n) return; const w = n / max * bwid; doc.setFillColor(...col); doc.rect(x, y, w, 4.4, 'F'); x += w; });
+      doc.setFont('courier', 'bold'); doc.setFontSize(8.5); doc.text(`${f.pres}/${f.req}`, W - M, y + 3.3, { align: 'right' });
+      y += 6.4;
+    });
+    if (!filas.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...muted); doc.text('Ningún servicio requiere personal este día.', M, y + 3); y += 6; }
+    const tabla = (titulo, head, body, extra = {}) => {
+      let sy = (doc.lastAutoTable && doc.lastAutoTable.__mio ? doc.lastAutoTable.finalY : y) + 9;
+      if (sy > H - 40) { doc.addPage(); sy = M + 6; }
+      doc.setFont('helvetica', 'bolditalic'); doc.setFontSize(11.5); doc.setTextColor(...navy); doc.text(titulo, M, sy);
+      doc.autoTable({ startY: sy + 2.5, margin: { left: M, right: M, top: 14, bottom: 14 }, head: [head], body: body.length ? body : [[{ content: 'Sin registros', colSpan: head.length, styles: { textColor: muted, halign: 'center' } }]],
+        theme: 'grid', styles: { font: 'helvetica', fontSize: 8.4, cellPadding: 1.7, valign: 'middle', lineColor: line, lineWidth: 0.2, textColor: ink },
+        headStyles: { fillColor: navy, textColor: 255, fontStyle: 'bold' }, ...extra,
+        didParseCell: d => { if (d.section === 'body' && (d.cell.raw === 'Sí' || d.cell.raw === 'No')) { d.cell.styles.textColor = d.cell.raw === 'Sí' ? ok : bad; d.cell.styles.fontStyle = 'bold'; } if (d.section === 'body' && /^Incompleto/.test(d.cell.raw || '')) d.cell.styles.textColor = bad; } });
+      doc.lastAutoTable.__mio = true;
+    };
+    const sn = v => v ? 'Sí' : 'No';
+    tabla('Incidencias', ['Incidencia', 'Servicio', 'Nombre', 'Puesto', 'Motivo', '¿Se cubre?', '¿Quién cubre?', '¿Paga TE?'],
+      c.incs.map(i => { const e = empDe(i.empleado_id), q = empDe(i.cubre_empleado_id); return [i.tipo, nombreServ(i.servicio_id), e ? e.nombre : 'Vacante', e ? e.puesto : '', i.motivo || '', sn(i.se_cubre), q ? q.nombre : '', sn(i.paga_te)]; }));
+    tabla('Cubre incidencias', ['Nombre', 'Servicio', 'Cubre', 'Estatus'], c.cubren.map(x => [x.nombre, x.servicio, x.cubre, x.estatus]));
+    const etq = { 'Falta': 'Faltas', 'Incapacidad': 'Incapacidades', 'Vacaciones': 'Vacaciones', 'Vacante': 'Vacantes en turno', 'Movimiento operativo': 'Movimientos operativos', 'Otro': 'Otro', 'Tiempos extras': 'Tiempos extras' };
+    tabla('Incidencias en general', ['Concepto', 'Total'], Object.entries(c.cuenta).map(([k, n]) => [etq[k], String(n)]), { tableWidth: 90, columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } } });
+    tabla('Tiempo de cobertura', ['Servicio', 'Elementos', 'Cubierto a las'],
+      c.filas.filter(f => f.req > 0).sort((a, b) => (a.completo || 'z').localeCompare(b.completo || 'z')).map(f => [f.s.nombre, `${f.pres}/${f.req}`, f.completo ? fHM.format(new Date(f.completo)) : `Incompleto · faltan ${f.faltas}`]),
+      { columnStyles: { 1: { halign: 'center', cellWidth: 26 }, 2: { cellWidth: 50, fontStyle: 'bold' } } });
+    tabla('Guardias armados', ['Servicio', 'Nombre', '¿Con portación?'], c.armados.map(a => [a.servicio, a.nombre, sn(a.portacion)]), { columnStyles: { 2: { halign: 'center', cellWidth: 32 } } });
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...muted);
+      doc.setDrawColor(...line); doc.setLineWidth(0.2); doc.line(M, H - 10, W - M, H - 10);
+      doc.text(cobNoche ? `SISERO · Cobertura nocturna: entradas de ${NOCHE_INI}:00 a 0${NOCHE_FIN}:00 y turnos de 24 h, contra los requeridos de noche.` : 'SISERO · Cobertura calculada con las entradas del checador contra los elementos requeridos de cada servicio.', M, H - 6);
+      doc.text(`Página ${i} de ${n}`, W - M, H - 6, { align: 'right' });
+    }
+    doc.save(`SISERO_cobertura${cobNoche ? '_nocturna' : ''}_${archivo($('#kServ').value ? nombreServ($('#kServ').value) : 'todos')}_${c.D}.pdf`);
+    kProg('');
+  } catch (e) { kProg('No se pudo generar el PDF: ' + e.message); }
+  finally { btn.disabled = false; }
+};
+
+/* =================== ELEMENTOS =================== */
+['#eQ', '#eServ', '#ePuesto', '#eTurno', '#eEst'].forEach(s => $(s).addEventListener('input', pintarElementos));
+// Orden: por defecto alfabético por nombre. Clic en un encabezado para ordenar por esa columna (otro clic invierte).
+let eOrd = { k: 'nombre', d: 1 };
+const eClave = { nombre: e => e.nombre, numero: e => e.numero || '', puesto: e => e.puesto || '', servicio: e => nombreServ(e.servicio_base_id) || 'zzz', turno: e => e.turno || 'zzz', telefono: e => e.telefono || '', estado: e => (e.activo ? '0' : '1') };
+const cmpEs = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true, sensitivity: 'base' });
+function marcarOrden() { $$('#eHead th[data-ord]').forEach(th => th.setAttribute('aria-sort', th.dataset.ord === eOrd.k ? (eOrd.d === 1 ? 'ascending' : 'descending') : 'none')); }
+$$('#eHead th[data-ord]').forEach(th => th.onclick = () => { eOrd = { k: th.dataset.ord, d: eOrd.k === th.dataset.ord ? -eOrd.d : 1 }; pintarElementos(); });
+
+async function pintarElementos() {
+  const q = norm($('#eQ').value.trim()), sv = $('#eServ').value, solo = $('#eEst').value === '1';
+  // Lista de puestos que existen (se actualiza sola al dar de alta nuevos)
+  { const sp = $('#ePuesto'), v = sp.value, ps = [...new Set(empleados.map(e => (e.puesto || '').trim()).filter(Boolean))].sort(cmpEs), h = ps.join('|');
+    if (sp.dataset.ps !== h) { sp.dataset.ps = h; sp.innerHTML = '<option value="">Todos los puestos</option>' + ps.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join(''); if (ps.includes(v)) sp.value = v; } }
+  const pu = $('#ePuesto').value, tu = $('#eTurno').value;
+  marcarOrden();
+  const act = empleados.filter(e => e.activo).length;
+  $('#eSub').textContent = `${act} activos en ${new Set(empleados.filter(e => e.activo && e.servicio_base_id).map(e => e.servicio_base_id)).size} servicios · solo los activos aparecen en el checador`;
+  const lista = empleados.filter(e => (!solo || e.activo) && (!sv || e.servicio_base_id === sv) && (!pu || (e.puesto || '').trim() === pu) && (!tu || (tu === '__sin' ? !e.turno : e.turno === tu)) && (!q || norm(e.nombre).includes(q) || (e.numero || '').includes(q)))
+    .sort((a, b) => eOrd.d * cmpEs(eClave[eOrd.k](a), eClave[eOrd.k](b)) || cmpEs(a.nombre, b.nombre));
+  $('#eSub').textContent += ` · Mostrando ${lista.length} de ${empleados.length}`;
+  const B = $('#eBody');
+  if (!lista.length) { B.innerHTML = `<tr><td colspan="8" class="empty">${empleados.length ? 'Nadie coincide con la búsqueda.' : 'Todavía no hay elementos. Da de alta el primero con el botón de arriba.'}</td></tr>`; return; }
+  B.innerHTML = lista.map(e => `<tr>
+    <td><div class="person"><div class="av" data-foto="${esc(e.foto_path || '')}">${esc(ini(e.nombre))}</div><b style="font-weight:600">${esc(e.nombre)}</b></div></td>
+    <td class="mono">${esc(e.numero || '')}</td><td>${esc(e.puesto)}${e.portacion ? ' <span class="tag ok">· Portación</span>' : ''}</td><td>${esc(nombreServ(e.servicio_base_id) || 'Sin asignar')}</td><td class="mono">${esc(e.turno || '—')}</td>
+    <td class="mono">${esc(e.telefono || '')}</td>
+    <td><span class="pill ${e.activo ? 'on' : 'off'}">${e.activo ? 'Activo' : 'Baja'}</span></td>
+    <td style="text-align:right"><button class="btn sm" type="button" data-id="${e.id}">Editar</button></td></tr>`).join('');
+  $$('#eBody button[data-id]').forEach(b => b.onclick = () => abrirElemento(empleados.find(x => x.id === b.dataset.id)));
+  const get = await urlsFirmadas(lista.map(e => e.foto_path));
+  $$('#eBody .av[data-foto]').forEach(a => { const u = a.dataset.foto && get(a.dataset.foto); if (u) a.innerHTML = `<img src="${u}" alt="">`; });
+}
+let editE = null, fotoE = null;
+function abrirElemento(e) {
+  editE = e || null; fotoE = null;
+  $('#feTitulo').textContent = e ? 'Editar elemento' : 'Dar de alta elemento';
+  $('#feNombre').value = e ? e.nombre : ''; $('#feNumero').value = e ? e.numero || '' : ''; $('#feTel').value = e ? e.telefono || '' : '';
+  $('#fePuesto').value = e ? e.puesto : ''; $('#feServ').value = e ? e.servicio_base_id || '' : ($('#eServ').value || ''); $('#feActivo').checked = e ? e.activo : true; $('#feTurno').value = e ? e.turno || '' : ''; $('#fePort').checked = !!(e && e.portacion);
+  $('#feMsg').hidden = true;
+  const box = $('#feFotoBox'); box.textContent = 'Subir o tomar foto';
+  if (e && e.foto_path) urlsFirmadas([e.foto_path]).then(get => { const u = get(e.foto_path); if (u && editE === e && !fotoE) box.innerHTML = `<img src="${u}" alt="Foto de alta">`; });
+  $('#dElem').showModal(); $('#feNombre').focus();
+}
+$('#eNuevo').onclick = () => abrirElemento(null);
+$('#feCancel').onclick = () => $('#dElem').close();
+$('#feFoto').onchange = async ev => {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  fotoE = await reducir(f, 600, 0.75); $('#feFotoBox').innerHTML = `<img src="${URL.createObjectURL(fotoE)}" alt="Foto nueva">`;
+};
+$('#fElem').onsubmit = async ev => {
+  ev.preventDefault();
+  const msg = t => { $('#feMsg').hidden = false; $('#feMsg').textContent = t; };
+  const fila = { nombre: $('#feNombre').value.trim().replace(/\s+/g, ' '), numero: $('#feNumero').value.trim() || null, telefono: $('#feTel').value.trim() || null, puesto: $('#fePuesto').value.trim(), servicio_base_id: $('#feServ').value || null, turno: $('#feTurno').value || null, portacion: $('#fePort').checked, activo: $('#feActivo').checked };
+  if (!fila.nombre || !fila.puesto) { msg('Escribe el nombre completo y el puesto.'); return; }
+  const btn = $('#feGuardar'); btn.disabled = true;
+  try {
+    let id = editE && editE.id;
+    if (id) { const { error } = await sb.from('empleados').update(fila).eq('id', id); if (error) throw error; }
+    else { const { data, error } = await sb.from('empleados').insert(fila).select('id').single(); if (error) throw error; id = data.id; }
+    if (fotoE) {
+      const path = `altas/${id}.jpg`;
+      const { error } = await sb.storage.from('fotos').upload(path, fotoE, { contentType: 'image/jpeg', upsert: true });
+      if (error) throw error;
+      await sb.from('empleados').update({ foto_path: path }).eq('id', id); urlCache.delete(path);
+    }
+    $('#dElem').close(); await cargarCatalogos(); pintarElementos();
+  } catch (e) { msg(/duplicate|unique/i.test(e.message) ? 'Ese número de empleado ya está registrado.' : 'No se pudo guardar: ' + e.message); }
+  finally { btn.disabled = false; }
+};
+
+/* =================== SERVICIOS =================== */
+const DIAS = ['L', 'M', 'Mi', 'J', 'V', 'S', 'D'];
+function reqDe(s) { if (s && Array.isArray(s.requeridos) && s.requeridos.length === 7) return s.requeridos; const n = s ? (s.elementos_turno ?? 1) : 1; return [n, n, n, n, n, n, n]; }
+function diasInputs() { return [...document.querySelectorAll('#fsDias input')]; }
+function diasValores() { return diasInputs().map(i => Math.max(0, parseInt(i.value, 10) || 0)); }
+function resumenDias(r) {
+  const grupos = []; let i = 0;
+  while (i < 7) { let j = i; while (j + 1 < 7 && r[j + 1] === r[i]) j++; grupos.push([i, j, r[i]]); i = j + 1; }
+  if (grupos.length === 1) return `${r[0]} por día`;
+  return grupos.map(([a, b, n]) => `${a === b ? DIAS[a] : DIAS[a] + '–' + DIAS[b]} ${n || 'cerrado'}`).join(' · ');
+}
+// Lunes = 0 … Domingo = 6, en la zona horaria del negocio
+const fDow = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' });
+const diaHoy = () => ({ Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 })[fDow.format(new Date())];
+function pintarServicios() {
+  const L = $('#sLista');
+  if (!servicios.length) { L.innerHTML = '<div class="card empty">Todavía no hay servicios. Da de alta el primero con el botón de arriba.</div>'; return; }
+  L.innerHTML = servicios.map(s => {
+    const ne = empleados.filter(e => e.activo && e.servicio_base_id === s.id).length;
+    const nc = dispositivos.filter(d => d.activo && d.servicio_id === s.id).length;
+    const gps = s.lat != null ? `<span class="tag ok">GPS listo · ${s.radio_m} m</span>` : '<span class="tag warn">Falta ubicación</span>';
+    return `<div class="card svc"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><b style="font-size:17px">${esc(s.nombre)}${s.activo ? '' : ' <span class="pill off">Inactivo</span>'}</b><span class="sub" style="font-size:14px">${esc(s.cliente ? 'Cliente: ' + s.cliente : 'Sin cliente')} · ${esc(resumenDias(reqDe(s)))}${s.nocturno ? ' · Noche: ' + esc(resumenDias(reqNoche(s))) : ''}${s.direccion ? ' · ' + esc(s.direccion) : ''}</span></div>
+      <div class="meta"><span><b>${ne}</b> elementos</span>${nc ? `<span><b>${nc}</b> celular${nc > 1 ? 'es' : ''}</span>` : '<span class="tag warn">Sin celular</span>'}${gps}<button class="btn sm" type="button" data-id="${s.id}">Editar</button></div></div>`;
+  }).join('');
+  $$('#sLista button[data-id]').forEach(b => b.onclick = () => abrirServicio(servicios.find(x => x.id === b.dataset.id)));
+}
+let editS = null;
+function coordTxt(s) { return s && s.lat != null ? `${s.lat}, ${s.lng}` : ''; }
+function parseCoord(t) { const m = (t || '').match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/); if (!m) return null; const lat = +m[1], lng = +m[2]; return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null; }
+function mapaLink() { const c = parseCoord($('#fsCoord').value); $('#fsMapa').hidden = !c; if (c) $('#fsMapa').href = `https://www.google.com/maps?q=${c.lat},${c.lng}`; }
+$('#fsCoord').addEventListener('input', mapaLink);
+function abrirServicio(s) {
+  editS = s || null;
+  $('#fsTitulo').textContent = s ? 'Editar servicio' : 'Dar de alta servicio';
+  $('#fsNombre').value = s ? s.nombre : ''; $('#fsCliente').value = s ? s.cliente || '' : ''; $('#fsDir').value = s ? s.direccion || '' : '';
+  $('#fsCoord').value = coordTxt(s); $('#fsRadio').value = s ? s.radio_m : 150; diasInputs().forEach((inp, i) => { inp.value = reqDe(s)[i]; }); $('#fsActivo').checked = s ? s.activo : true;
+  $('#fsNoct').checked = !!(s && s.nocturno); nocheInputs().forEach((inp, i) => { inp.value = s ? reqNoche(s)[i] : 1; }); $('#fsNocheBox').hidden = !$('#fsNoct').checked;
+  $('#fsMsg').hidden = true; mapaLink(); $('#dServ').showModal(); $('#fsNombre').focus();
+}
+$('#sNuevo').onclick = () => abrirServicio(null);
+$('#fsCancel').onclick = () => $('#dServ').close();
+const nocheInputs = () => [...document.querySelectorAll('#fsNoche input')];
+$('#fsNoct').onchange = () => { $('#fsNocheBox').hidden = !$('#fsNoct').checked; };
+$('#fsCopiarN').onclick = () => { const v = nocheInputs()[0].value; nocheInputs().forEach(i => { i.value = v; }); };
+$('#fsCopiar').onclick = () => { const v = diasInputs()[0].value; diasInputs().forEach(i => { i.value = v; }); };
+$('#fsAqui').onclick = () => {
+  const m = $('#fsMsg');
+  if (!navigator.geolocation) { m.hidden = false; m.textContent = 'Este navegador no da la ubicación.'; return; }
+  $('#fsAqui').disabled = true;
+  navigator.geolocation.getCurrentPosition(p => { $('#fsCoord').value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`; mapaLink(); $('#fsAqui').disabled = false; },
+    () => { m.hidden = false; m.textContent = 'No se pudo obtener tu ubicación. Revisa el permiso del navegador o pega las coordenadas.'; $('#fsAqui').disabled = false; },
+    { enableHighAccuracy: true, timeout: 15000 });
+};
+$('#fServ').onsubmit = async ev => {
+  ev.preventDefault();
+  const msg = t => { $('#fsMsg').hidden = false; $('#fsMsg').textContent = t; };
+  const nombre = $('#fsNombre').value.trim(); if (!nombre) { msg('Escribe el nombre del servicio.'); return; }
+  const ct = $('#fsCoord').value.trim(), c = parseCoord(ct);
+  if (ct && !c) { msg('Las coordenadas no son válidas. Ejemplo: 19.4326, -99.1332'); return; }
+  const fila = { nombre, cliente: $('#fsCliente').value.trim() || null, direccion: $('#fsDir').value.trim() || null, lat: c ? c.lat : null, lng: c ? c.lng : null,
+    radio_m: Math.min(5000, Math.max(20, parseInt($('#fsRadio').value, 10) || 150)), requeridos: diasValores(), elementos_turno: Math.max(...diasValores()), activo: $('#fsActivo').checked };
+  if ($('#fsNoct').checked || (editS && editS.nocturno)) { fila.nocturno = $('#fsNoct').checked; fila.requeridos_noche = $('#fsNoct').checked ? nocheInputs().map(i => Math.max(0, parseInt(i.value, 10) || 0)) : null; }
+  try {
+    const r = editS ? await sb.from('servicios').update(fila).eq('id', editS.id) : await sb.from('servicios').insert(fila);
+    if (r.error) throw r.error;
+    $('#dServ').close(); await cargarCatalogos(); pintarServicios();
+  } catch (e) { msg(/duplicate|unique/i.test(e.message) ? 'Ya existe un servicio con ese nombre.' : 'No se pudo guardar: ' + e.message); }
+};
+
+/* =================== CELULARES =================== */
+function cMsg(kind, t) { const m = $('#cMsg'); m.hidden = !t; m.className = 'msg ' + kind; m.textContent = t || ''; }
+function pintarCelulares() {
+  const B = $('#cBody');
+  if (!dispositivos.length) { B.innerHTML = '<tr><td colspan="6" class="empty">Todavía no hay celulares. Agrega el primero con el formulario de arriba.</td></tr>'; return; }
+  B.innerHTML = dispositivos.map(d => `<tr>
+    <td class="mono">${esc(d.email)}</td>
+    <td><select class="inline" data-email="${esc(d.email)}" aria-label="Servicio de ${esc(d.email)}">${servicios.map(s => `<option value="${s.id}" ${s.id === d.servicio_id ? 'selected' : ''}>${esc(s.nombre)}</option>`).join('')}</select></td>
+    <td>${esc(d.descripcion || '')}</td>
+    <td class="mono">${d.ultimo_registro ? fFecha.format(new Date(d.ultimo_registro)) + ' ' + fHM.format(new Date(d.ultimo_registro)) : '<span class="tag mut" style="font-family:var(--body)">Nunca</span>'}</td>
+    <td><input type="checkbox" data-act="${esc(d.email)}" ${d.activo ? 'checked' : ''} aria-label="Activo" style="width:20px;height:20px;accent-color:var(--ok)"></td>
+    <td style="text-align:right"><button class="btn sm danger" type="button" data-del="${esc(d.email)}">Quitar</button></td></tr>`).join('');
+  $$('#cBody select[data-email]').forEach(s => s.onchange = async () => { const { error } = await sb.from('dispositivos').update({ servicio_id: s.value }).eq('email', s.dataset.email); cMsg(error ? 'bad' : 'ok', error ? 'No se pudo cambiar: ' + error.message : `Listo: ${s.dataset.email} ahora registra en ${nombreServ(s.value)}.`); await cargarCatalogos(); });
+  $$('#cBody input[data-act]').forEach(c => c.onchange = async () => { const { error } = await sb.from('dispositivos').update({ activo: c.checked }).eq('email', c.dataset.act); if (error) cMsg('bad', error.message); await cargarCatalogos(); });
+  $$('#cBody button[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm(`¿Quitar el celular ${b.dataset.del}? Ya no podrá registrar asistencia. Sus registros anteriores se conservan.`)) return;
+    const { error } = await sb.from('dispositivos').delete().eq('email', b.dataset.del);
+    cMsg(error ? 'bad' : 'ok', error ? 'No se pudo quitar: ' + error.message : 'Celular quitado.'); await cargarCatalogos(); pintarCelulares();
+  });
+}
+$('#cForm').onsubmit = async ev => {
+  ev.preventDefault();
+  const email = $('#cEmail').value.trim().toLowerCase(), servicio_id = $('#cServ').value;
+  if (!/^\S+@\S+\.\S+$/.test(email)) { cMsg('bad', 'Escribe un correo válido.'); return; }
+  if (!servicio_id) { cMsg('bad', 'Primero da de alta un servicio.'); return; }
+  const { error } = await sb.from('dispositivos').insert({ email, servicio_id, descripcion: $('#cDesc').value.trim() || null });
+  if (error) { cMsg('bad', /duplicate|unique/i.test(error.message) ? 'Ese correo ya está agregado. Cambia su servicio en la tabla.' : 'No se pudo agregar: ' + error.message); return; }
+  $('#cEmail').value = ''; $('#cDesc').value = '';
+  cMsg('ok', `Agregado. En el celular, abre el checador y crea el acceso con ${email}.`);
+  await cargarCatalogos(); pintarCelulares();
+};
+
+/* =================== SESIÓN =================== */
+let modoAlta = false;
+$('#lAlta').onclick = () => { modoAlta = !modoAlta; $('#lBtn').textContent = modoAlta ? 'Crear acceso' : 'Entrar'; $('#lAlta').textContent = modoAlta ? 'Ya tengo acceso: entrar' : 'Primera vez: crear mi acceso'; $('#lMsg').hidden = true; };
+$('#fLogin').onsubmit = async ev => {
+  ev.preventDefault();
+  const email = $('#lEmail').value.trim().toLowerCase(), password = $('#lPass').value;
+  const msg = (t, k = 'bad') => { $('#lMsg').hidden = false; $('#lMsg').className = 'msg ' + k; $('#lMsg').textContent = t; };
+  if (!email || password.length < 6) { msg('Escribe tu correo y una contraseña de al menos 6 caracteres.'); return; }
+  $('#lBtn').disabled = true;
+  try {
+    if (modoAlta) {
+      const { data, error } = await sb.auth.signUp({ email, password }); if (error) throw error;
+      if (!data.session) { msg('Acceso creado. Confirma tu correo con el enlace que te llegó y después entra.', 'ok'); $('#lAlta').click(); return; }
+    } else { const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error; }
+    await iniciar();
+  } catch (e) { const m = e.message || ''; msg(/Invalid login/i.test(m) ? 'Correo o contraseña incorrectos.' : /confirm/i.test(m) ? 'Falta confirmar tu correo.' : /registered/i.test(m) ? 'Ese correo ya tiene acceso. Entra con tu contraseña.' : 'No se pudo entrar: ' + m); }
+  finally { $('#lBtn').disabled = false; }
+};
+async function salir() { await sb.auth.signOut(); location.reload(); }
+$('#salir').onclick = salir; $('#naSalir').onclick = salir;
+
+async function iniciar() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $('#vLogin').hidden = false; return; }
+  $('#vLogin').hidden = true;
+  const { data } = await sb.from('administradores').select('email').eq('email', session.user.email.toLowerCase()).maybeSingle();
+  if (!data) { $('#naEmail').textContent = session.user.email; $('#vNoAdmin').hidden = false; return; }
+  $('#whoEmail').textContent = session.user.email; $('#vApp').hidden = false;
+  await cargarCatalogos();
+  aplicarRango('hoy'); escucharEnVivo();
+  const h = (location.hash || '').slice(1); ir(secs[h] ? h : 'asistencia');
+}
+iniciar();
+
+/* ---------- instalar como app ---------- */
+let pedido = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; $('#instalar').hidden = false; });
+window.addEventListener('appinstalled', () => { $('#instalar').hidden = true; pedido = null; });
+$('#instalar').onclick = async () => { if (!pedido) return; pedido.prompt(); await pedido.userChoice; pedido = null; $('#instalar').hidden = true; };
+})();
+</script>
+</body>
+</html>
