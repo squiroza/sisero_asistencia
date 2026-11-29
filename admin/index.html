@@ -183,7 +183,7 @@ dialog::backdrop{background:rgba(7,29,58,.45)}
     <button class="nav" data-sec="celulares">Celulares</button>
     <button class="nav" data-sec="borrados">Borrados</button>
     <button class="nav" data-sec="temas">Temas</button>
-    <div id="verApp" style="padding:10px 14px;font-size:11px;color:#8a94a3">Versión v24</div>
+    <div id="verApp" style="padding:10px 14px;font-size:11px;color:#8a94a3">Versión v25</div>
     <div class="who"><span id="whoEmail"></span><button class="btn sm outline" id="instalar" type="button" hidden>Instalar app</button><button class="btn sm" id="salir" type="button">Salir</button></div>
   </nav>
 
@@ -269,7 +269,7 @@ dialog::backdrop{background:rgba(7,29,58,.45)}
     <section id="secMensual" hidden style="display:flex;flex-direction:column;gap:18px">
       <div class="head">
         <div><h1>Cobertura mensual</h1><div class="sub" id="mSub">Turnos comprometidos contra turnos cubiertos de todo el mes</div></div>
-        <span class="tag mut" id="mVivo"></span>
+        <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm" type="button" id="mPdf">Descargar PDF</button><span class="tag mut" id="mVivo"></span></span>
       </div>
       <div class="card filters">
         <label class="f">Mes<input id="mMes" type="month"></label>
@@ -595,6 +595,7 @@ dialog::backdrop{background:rgba(7,29,58,.45)}
         <span class="sub" style="font-size:13px">Escribe el primero y toca “Copiar a todos”, luego ajusta los días distintos.</span>
         <button class="btn sm" type="button" id="fsCopiar" style="align-self:flex-start">Copiar a todos</button>
       </div>
+      <label class="f full">Los nuevos requeridos aplican desde (opcional)<input id="fsDesde" type="date"><span class="sub" style="font-size:13px">Si cambias los elementos requeridos, así los días anteriores a esta fecha se siguen contando con la plantilla de entonces. Si lo dejas vacío, aplica desde hoy.</span></label>
       <label class="switch full"><span><b style="display:block">Servicio con turno nocturno</b><span class="sub" style="font-size:14px">Aparece en la pestaña “Asistencia nocturna”.</span></span><input id="fsNoct" type="checkbox"></label>
       <div class="f full" id="fsNocheBox" hidden style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--muted)">Elementos requeridos de NOCHE por día</span>
         <div class="dias" id="fsNoche">
@@ -718,23 +719,29 @@ async function reducir(file, max, q) {
 }
 
 /* ---------- estado ---------- */
-let servicios = [], empleados = [], dispositivos = [], registros = [], canal = null, cierres = [];
+let servicios = [], empleados = [], dispositivos = [], registros = [], canal = null, cierres = [], vigencias = new Map();
 // ¿Ese servicio no abre ese día (festivo o cierre)? Devuelve el cierre o undefined.
 const cierreDe = (s, D) => { const l = cierres.filter(c => String(c.fecha).slice(0, 10) === D && (!c.servicio_id || String(c.servicio_id) === String(s.id))); return l.find(c => c.servicio_id) || l[0]; };
 // Requeridos ese día: si es festivo, los guardias que SÍ trabajan (0 = descansan todos); si no, los normales.
+// Plantilla vigente en una fecha: si el servicio tiene historial, la última con "desde" <= fecha; si no, la actual.
+function vigenteEn(s, D) { const l = vigencias.get(String(s.id)); if (!l || !l.length) return null; let h = null; for (const v of l) if (v.desde <= D) h = v; return h; }
+const reqEn = (s, D) => { const h = vigenteEn(s, D); return h && Array.isArray(h.requeridos) && h.requeridos.length === 7 ? h.requeridos : reqDe(s); };
+const reqNocheEn = (s, D) => { const h = vigenteEn(s, D); return h && Array.isArray(h.requeridos_noche) && h.requeridos_noche.length === 7 ? h.requeridos_noche : reqNoche(s); };
 const reqFest = (s, D, base) => { const c = cierreDe(s, D); return c ? (c.requeridos || 0) : base; };
 // De noche solo se apaga si el festivo es de descanso total; si se indicó un número, aplica a la cobertura del día.
 const reqFestNoche = (s, D, base) => { const c = cierreDe(s, D); return c && !(c.requeridos > 0) ? 0 : base; };
 
 async function cargarCatalogos() {
-  const [s, e, d, ci] = await Promise.all([
+  const [s, e, d, ci, vg] = await Promise.all([
     sb.from('servicios').select('*').order('nombre'),
     sb.from('empleados').select('*').order('nombre'),
     sb.from('dispositivos').select('*').order('email'),
-    sb.from('dias_sin_servicio').select('*').order('fecha', { ascending: false })
+    sb.from('dias_sin_servicio').select('*').order('fecha', { ascending: false }),
+    sb.from('servicio_vigencias').select('*').order('desde', { ascending: true })
   ]);
   servicios = s.data || []; empleados = e.data || []; dispositivos = d.data || [];
   cierres = ci.error ? [] : (ci.data || []);
+  vigencias = new Map(); (vg.error ? [] : (vg.data || [])).forEach(v => { const k = String(v.servicio_id); (vigencias.get(k) || vigencias.set(k, []).get(k)).push({ ...v, desde: String(v.desde).slice(0, 10) }); });
   const opts = (todos) => (todos ? '<option value="">Todos los servicios</option>' : '') + servicios.map(x => `<option value="${x.id}">${esc(x.nombre)}${x.activo ? '' : ' (inactivo)'}</option>`).join('');
   const keep = (sel, html) => { const v = sel.value; sel.innerHTML = html; if ([...sel.options].some(o => o.value === v)) sel.value = v; };
   keep($('#aServ'), opts(true)); keep($('#eServ'), opts(true)); if (!cobNoche) keep($('#kServ'), opts(true)); keep($('#fiServ'), opts(false));
@@ -805,7 +812,7 @@ async function cargarCobertura() {
 function pintarCobertura() {
   const d = diaHoy(), filtro = $('#aServ').value;
   const lista = servicios.filter(s => s.activo && (!filtro || s.id === filtro)).map(s => {
-    const req = reqFest(s, hoyISO(), reqDe(s)[d] || 0);
+    const req = reqFest(s, hoyISO(), reqEn(s, hoyISO())[d] || 0);
     const llegaron = new Set(entradasHoy.filter(r => r.servicio_id === s.id).map(r => r.empleado_id)).size;
     return { s, req, llegaron };
   }).filter(x => x.req > 0 || x.llegaron > 0);
@@ -1039,7 +1046,7 @@ $('#efPdf').onclick = async () => {
 };
 
 /* =================== COBERTURA MENSUAL =================== */
-let mCargando = false, mOtra = false;
+let mCargando = false, mOtra = false, mUlt = null;
 const mesDe = iso => iso.slice(0, 7);
 function mesMas(ym, n) { let [y, m] = ym.split('-').map(Number); m += n; while (m > 12) { m -= 12; y++; } while (m < 1) { m += 12; y--; } return `${y}-${String(m).padStart(2, '0')}`; }
 const NOM_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -1094,12 +1101,13 @@ async function cargarMensual() {
     const visto = new Map();                                           // día|servicio → elementos distintos que checaron entrada
     regs.forEach(r => { const k = fDiaISO.format(new Date(r.fecha_hora)) + '|' + r.servicio_id; (visto.get(k) || visto.set(k, new Set()).get(k)).add(r.empleado_id); });
     dias.forEach(D => { const dow = dowDe(D); filas.forEach((f, id) => {
-      const req = reqFest(f.s, D, reqDe(f.s)[dow] || 0), pres = (visto.get(D + '|' + id) || new Set()).size;
+      const req = reqFest(f.s, D, reqEn(f.s, D)[dow] || 0), pres = (visto.get(D + '|' + id) || new Set()).size;
       f.comp += req; f.cub += Math.min(pres, req); f.fal += Math.max(req - pres, 0); f.adi += Math.max(pres - req, 0);
     }); });
     const rows = [...filas.values()].filter(f => f.comp > 0 || f.adi > 0);
     const T = k => rows.reduce((a, f) => a + f[k], 0), comp = T('comp'), cub = T('cub'), fal = T('fal'), adi = T('adi');
     const pct = comp ? Math.round(cub / comp * 1000) / 10 : (adi ? 100 : 0);
+    mUlt = { ym, filtro, comp, cub, fal, adi, pct, rows: [...rows], dias: dias.length, parcial, ultimoDia: dias[dias.length - 1] || null, primero: dias[0] || null };
     $('#mComp').textContent = comp.toLocaleString('es-MX'); $('#mCub').textContent = cub.toLocaleString('es-MX'); $('#mFal').textContent = fal.toLocaleString('es-MX'); $('#mAdi').textContent = adi.toLocaleString('es-MX');
     $('#mCubPct').textContent = `${pct}% de cobertura`;
     const [y, m] = ym.split('-').map(Number), parcial = dias.length < new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -1109,7 +1117,7 @@ async function cargarMensual() {
     $('#mLeg').innerHTML = `<div><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--ok);margin-right:6px"></i><b>Cubiertos</b> ${cub.toLocaleString('es-MX')} · ${pc(cub)}</div>
       <div><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--bad);margin-right:6px"></i><b>Faltas</b> ${fal.toLocaleString('es-MX')} · ${pc(fal)}</div>
       <div class="sub" style="font-size:13px">Comprometidos: ${comp.toLocaleString('es-MX')}${adi ? ` · Adicionales (de más): ${adi.toLocaleString('es-MX')}` : ''}</div>`;
-    rows.sort((a, b) => b.fal - a.fal || a.s.nombre.localeCompare(b.s.nombre, 'es'));
+    rows.sort((a, b) => b.fal - a.fal || a.s.nombre.localeCompare(b.s.nombre, 'es')); mUlt.rows = [...rows];
     $('#mBody').innerHTML = rows.length ? rows.map(f => { const p = f.comp ? Math.round(f.cub / f.comp * 1000) / 10 : 100; return `<tr><td><b style="font-weight:600">${esc(f.s.nombre)}</b></td><td class="mono" style="text-align:right">${f.comp.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right;color:var(--ok)">${f.cub.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right;color:${f.fal ? 'var(--bad)' : 'var(--muted)'};font-weight:${f.fal ? 700 : 400}">${f.fal.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right">${f.adi.toLocaleString('es-MX')}</td><td class="mono" style="text-align:right">${p}%</td></tr>`; }).join('')
       : '<tr><td colspan="6" class="empty">Sin turnos comprometidos en este periodo.</td></tr>';
     prog(''); $('#mVivo').textContent = 'Actualizado ' + fHM.format(new Date());
@@ -1118,6 +1126,67 @@ async function cargarMensual() {
 }
 $('#mMes').onchange = cargarMensual; $('#mServ').onchange = cargarMensual; $('#mHoyInc').onchange = cargarMensual;
 $('#mHoy').onclick = () => { $('#mMes').value = mesDe(hoyISO()); cargarMensual(); };
+function pdfPie(doc, cx, cy, r, items) {
+  const tot = items.reduce((a, x) => a + x.v, 0); if (!tot) return;
+  const vivos = items.filter(x => x.v > 0);
+  if (vivos.length === 1) { doc.setFillColor(...vivos[0].rgb); doc.circle(cx, cy, r, 'F'); return; }
+  let ang = -Math.PI / 2;
+  vivos.forEach(x => {
+    const a = x.v / tot * Math.PI * 2, n = Math.max(6, Math.ceil(a / 0.08)), pts = [[cx, cy]];
+    for (let i = 0; i <= n; i++) { const t = ang + a * i / n; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+    doc.setFillColor(...x.rgb); doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.5);
+    doc.lines(pts.slice(1).map((p, i) => [p[0] - pts[i][0], p[1] - pts[i][1]]), pts[0][0], pts[0][1], [1, 1], 'FD', true);
+    if (x.v / tot >= 0.07) { const mid = ang + a / 2; doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text((x.v / tot * 100).toFixed(1) + '%', cx + r * 0.6 * Math.cos(mid), cy + r * 0.6 * Math.sin(mid) + 1.5, { align: 'center' }); }
+    ang += a;
+  });
+}
+$('#mPdf').onclick = () => {
+  if (!mUlt) { alert('Espera a que termine de calcular el mes.'); return; }
+  if (!window.jspdf) { alert('No cargó la librería de PDF. Revisa tu internet e inténtalo de nuevo.'); return; }
+  const u = mUlt, { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'letter' }), W = 215.9, H = 279.4, M = 14;
+  const [y, mm] = u.ym.split('-').map(Number), mes = NOM_MES[mm - 1][0].toUpperCase() + NOM_MES[mm - 1].slice(1) + ' ' + y;
+  const OK = [29, 122, 74], BAD = [179, 38, 30], MUT = [90, 100, 115], INK = [20, 26, 34];
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...INK); doc.text('SISERO · Cobertura mensual', M, 18);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(...MUT);
+  doc.text(`${mes} · ${u.filtro ? nombreServ(u.filtro) : 'Todos los servicios'}`, M, 25);
+  doc.text(u.primero ? `Del ${fechaCorta(u.primero)} al ${fechaCorta(u.ultimoDia)}${u.parcial ? ' (mes en curso)' : ' (mes completo)'}` : 'Sin días completos todavía', M, 31);
+  // KPIs
+  const kp = [['Comprometidos', u.comp, INK], ['Cubiertos', u.cub, OK], ['Faltas', u.fal, BAD], ['Adicionales', u.adi, [47, 106, 163]]], kw = (W - 2 * M - 9) / 4;
+  kp.forEach((k, i) => { const x = M + i * (kw + 3); doc.setDrawColor(213, 219, 227); doc.setFillColor(247, 249, 251); doc.roundedRect(x, 37, kw, 20, 2, 2, 'FD');
+    doc.setFontSize(9); doc.setTextColor(...MUT); doc.setFont('helvetica', 'normal'); doc.text(k[0], x + 4, 44); doc.setFontSize(16); doc.setFont('helvetica', 'bold'); doc.setTextColor(...k[2]); doc.text(Number(k[1]).toLocaleString('es-MX'), x + 4, 53); });
+  doc.setFontSize(11); doc.setTextColor(...INK); doc.setFont('helvetica', 'bold'); doc.text(`${u.pct}% de cobertura`, M, 66);
+  // Pastel
+  pdfPie(doc, M + 32, 94, 26, [{ v: u.cub, rgb: OK }, { v: u.fal, rgb: BAD }]);
+  const pc = v => u.comp ? (v / u.comp * 100).toFixed(1) + '%' : '—';
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+  [['Cubiertos', u.cub, OK], ['Faltas', u.fal, BAD]].forEach((l, i) => { const yy = 84 + i * 9; doc.setFillColor(...l[2]); doc.rect(M + 75, yy - 3.5, 4, 4, 'F'); doc.setTextColor(...INK); doc.text(`${l[0]}: ${Number(l[1]).toLocaleString('es-MX')} (${pc(l[1])})`, M + 82, yy); });
+  doc.setFontSize(9); doc.setTextColor(...MUT); doc.text('Turnos comprometidos = elementos requeridos por día y servicio (festivos y cambios de plantilla incluidos).', M + 75, 106, { maxWidth: W - 2 * M - 75 });
+  // Barras por servicio
+  let yy = 138; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...INK); doc.text('Cobertura por servicio', M, yy - 6);
+  const barras = [...u.rows].filter(f => f.comp > 0).sort((a, b) => (a.cub / a.comp) - (b.cub / b.comp) || a.s.nombre.localeCompare(b.s.nombre, 'es'));
+  const bx = M + 52, bw = W - M - bx - 24, alto = 6;
+  const tabla = () => {
+    doc.autoTable({ startY: yy, margin: { left: M, right: M, top: 14, bottom: 14 },
+      head: [['Servicio', 'Comprometidos', 'Cubiertos', 'Faltas', 'Adicionales', '% cobertura']],
+      body: u.rows.map(f => [f.s.nombre, f.comp, f.cub, f.fal, f.adi, (f.comp ? Math.round(f.cub / f.comp * 1000) / 10 : 100) + '%']),
+      theme: 'grid', styles: { font: 'helvetica', fontSize: 9, cellPadding: 1.8, lineColor: [213, 219, 227], lineWidth: 0.2, textColor: INK },
+      headStyles: { fillColor: [47, 106, 163], textColor: 255, fontStyle: 'bold' }, columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } },
+      didParseCell: d => { if (d.section === 'body' && d.column.index === 3 && Number(d.cell.raw) > 0) { d.cell.styles.textColor = BAD; d.cell.styles.fontStyle = 'bold'; } } });
+  };
+  barras.forEach(f => {
+    if (yy > H - 20) { doc.addPage(); yy = 20; }
+    const p = f.cub / f.comp; doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...INK);
+    doc.text(doc.splitTextToSize(f.s.nombre, 50)[0], M, yy + 4);
+    doc.setFillColor(232, 236, 241); doc.rect(bx, yy, bw, alto, 'F'); doc.setFillColor(...(f.fal ? BAD : OK)); doc.rect(bx, yy, Math.max(0.5, bw * p), alto, 'F');
+    doc.setTextColor(...MUT); doc.text(`${(p * 100).toFixed(1)}%`, bx + bw + 2, yy + 4.2); yy += alto + 2.5;
+  });
+  yy += 6; if (yy > H - 40) { doc.addPage(); yy = 20; }
+  tabla();
+  const n = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...MUT); doc.text(`SISERO · generado ${fechaCorta(hoyISO())} ${fHM.format(new Date())}`, M, H - 7); doc.text(`Página ${i} de ${n}`, W - M, H - 7, { align: 'right' }); }
+  doc.save(`Cobertura_mensual_${u.ym}.pdf`);
+};
+
 $('#mAnt').onclick = () => { $('#mMes').value = mesMas($('#mMes').value || mesDe(hoyISO()), -1); cargarMensual(); };
 $('#mSig').onclick = () => { $('#mMes').value = mesMas($('#mMes').value || mesDe(hoyISO()), 1); cargarMensual(); };
 
@@ -1147,7 +1216,7 @@ $('#fvCancel').onclick = () => $('#dFv').close();
 // Muestra cuántos requiere normalmente cada servicio ese día de la semana
 function fvHints() {
   const d = $('#fvDesde').value || hoyISO();
-  $$('#fvServs [data-n]').forEach(sp => { const sv = servicios.find(x => String(x.id) === sp.dataset.n); sp.textContent = 'normal: ' + (sv ? (reqDe(sv)[dowDe(d)] || 0) : 0); });
+  $$('#fvServs [data-n]').forEach(sp => { const sv = servicios.find(x => String(x.id) === sp.dataset.n); sp.textContent = 'normal: ' + (sv ? (reqEn(sv, d)[dowDe(d)] || 0) : 0); });
 }
 $('#fvDesde').onchange = fvHints;
 const fvSync = () => { const cs = $$('#fvServs input[type=checkbox]'); cs.forEach(c => { c.closest('div').querySelector('[data-t]').disabled = !c.checked; }); $('#fvTodos').checked = cs.length > 0 && cs.every(c => c.checked); };
@@ -1557,7 +1626,7 @@ function calcularNoc(D, ids, regs) {
   const ini = new Date(horaISO(D, NOCHE_INI)).getTime(), fin = new Date(horaISO(sumaDias(D, 1), NOCHE_FIN)).getTime(), dia = new Date(horaISO(D, NOCHE_FIN)).getTime();
   const dow = dowDe(D);
   const grupos = ids.map(id => {
-    const s = servicios.find(x => x.id === id), req = reqFestNoche(s, D, reqNoche(s)[dow] || 0);
+    const s = servicios.find(x => x.id === id), req = reqFestNoche(s, D, reqNocheEn(s, D)[dow] || 0);
     const vistos = new Set(), filas = [];
     regs.filter(r => r.servicio_id === id && r.tipo === 'Entrada').forEach(r => {
       const t = new Date(r.fecha_hora).getTime();
@@ -1728,7 +1797,7 @@ function calcularCob(D, regs, incs) {
     regs = regs.filter(x => x.tipo !== 'Entrada' || entradasOk.has(x.id));
   }
   const filas = (cobNoche ? serviciosNoche() : servicios).filter(s => !filtro || s.id === filtro).map(s => {
-    const req = s.activo ? (cobNoche ? reqFestNoche(s, D, reqNoche(s)[dow] || 0) : reqFest(s, D, reqDe(s)[dow] || 0)) : 0;
+    const req = s.activo ? (cobNoche ? reqFestNoche(s, D, reqNocheEn(s, D)[dow] || 0) : reqFest(s, D, reqEn(s, D)[dow] || 0)) : 0;
     const primeras = new Map();                       // empleado → primera entrada del día
     regs.filter(x => x.servicio_id === s.id && x.tipo === 'Entrada').forEach(x => { if (!primeras.has(x.empleado_id)) primeras.set(x.empleado_id, x); });
     const llegadas = [...primeras.values()].sort((a, b) => a.fecha_hora.localeCompare(b.fecha_hora));
@@ -2042,7 +2111,7 @@ function abrirServicio(s) {
   editS = s || null;
   $('#fsTitulo').textContent = s ? 'Editar servicio' : 'Dar de alta servicio';
   $('#fsNombre').value = s ? s.nombre : ''; $('#fsCliente').value = s ? s.cliente || '' : ''; $('#fsDir').value = s ? s.direccion || '' : '';
-  $('#fsCoord').value = coordTxt(s); $('#fsRadio').value = s ? s.radio_m : 150; diasInputs().forEach((inp, i) => { inp.value = reqDe(s)[i]; }); $('#fsActivo').checked = s ? s.activo : true;
+  $('#fsCoord').value = coordTxt(s); $('#fsRadio').value = s ? s.radio_m : 150; diasInputs().forEach((inp, i) => { inp.value = reqDe(s)[i]; }); $('#fsActivo').checked = s ? s.activo : true; $('#fsDesde').value = '';
   $('#fsNoct').checked = !!(s && s.nocturno); nocheInputs().forEach((inp, i) => { inp.value = s ? reqNoche(s)[i] : 1; }); $('#fsNocheBox').hidden = !$('#fsNoct').checked;
   $('#fsMsg').hidden = true; mapaLink(); $('#dServ').showModal(); $('#fsNombre').focus();
 }
@@ -2070,8 +2139,31 @@ $('#fServ').onsubmit = async ev => {
     radio_m: Math.min(5000, Math.max(20, parseInt($('#fsRadio').value, 10) || 150)), requeridos: diasValores(), elementos_turno: Math.max(...diasValores()), activo: $('#fsActivo').checked };
   if ($('#fsNoct').checked || (editS && editS.nocturno)) { fila.nocturno = $('#fsNoct').checked; fila.requeridos_noche = $('#fsNoct').checked ? nocheInputs().map(i => Math.max(0, parseInt(i.value, 10) || 0)) : null; }
   try {
+    let hist = null;
+    if (editS) {
+      const antes = reqDe(editS), igual = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+      const nuevoN = fila.requeridos_noche !== undefined ? fila.requeridos_noche : editS.requeridos_noche;
+      const cambio = !igual(antes, fila.requeridos) || (fila.requeridos_noche !== undefined && JSON.stringify(editS.requeridos_noche || null) !== JSON.stringify(fila.requeridos_noche));
+      const desde = $('#fsDesde').value || (cambio ? hoyISO() : '');
+      if (desde) {
+        const previas = vigencias.get(String(editS.id)) || [];
+        let ant = antes;
+        if (!cambio && !previas.length) {
+          const n = parseInt(prompt(`¿Cuántos elementos requería ${editS.nombre} ANTES del ${fechaCorta(desde)}? (un número; se aplica a los días que abre)`, '') || '', 10);
+          if (isNaN(n)) { msg('Para guardar la fecha escribe cuántos elementos tenía antes, o deja la fecha vacía.'); return; }
+          ant = fila.requeridos.map(v => v > 0 ? n : 0);
+        }
+        hist = [];
+        if (!previas.length) hist.push({ servicio_id: String(editS.id), desde: '2000-01-01', requeridos: ant, requeridos_noche: editS.requeridos_noche || null });
+        hist.push({ servicio_id: String(editS.id), desde, requeridos: fila.requeridos, requeridos_noche: nuevoN || null });
+      }
+    }
     const r = editS ? await sb.from('servicios').update(fila).eq('id', editS.id) : await sb.from('servicios').insert(fila);
     if (r.error) throw r.error;
+    if (hist) {
+      const h = await sb.from('servicio_vigencias').upsert(hist, { onConflict: 'servicio_id,desde' });
+      if (h.error) alert('El servicio se guardó, pero NO se pudo guardar el historial de plantilla: ' + (/servicio_vigencias|schema cache|does not exist/i.test(h.error.message || '') ? 'falta correr sql/17_historial_plantilla.sql en Supabase.' : h.error.message));
+    }
     $('#dServ').close(); await cargarCatalogos(); pintarServicios();
   } catch (e) { msg(/duplicate|unique/i.test(e.message) ? 'Ya existe un servicio con ese nombre.' : 'No se pudo guardar: ' + e.message); }
 };
