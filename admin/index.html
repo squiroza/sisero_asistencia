@@ -183,7 +183,7 @@ dialog::backdrop{background:rgba(7,29,58,.45)}
     <button class="nav" data-sec="celulares">Celulares</button>
     <button class="nav" data-sec="borrados">Borrados</button>
     <button class="nav" data-sec="temas">Temas</button>
-    <div id="verApp" style="padding:10px 14px;font-size:11px;color:#8a94a3">Versión v25</div>
+    <div id="verApp" style="padding:10px 14px;font-size:11px;color:#8a94a3">Versión v26</div>
     <div class="who"><span id="whoEmail"></span><button class="btn sm outline" id="instalar" type="button" hidden>Instalar app</button><button class="btn sm" id="salir" type="button">Salir</button></div>
   </nav>
 
@@ -1107,10 +1107,10 @@ async function cargarMensual() {
     const rows = [...filas.values()].filter(f => f.comp > 0 || f.adi > 0);
     const T = k => rows.reduce((a, f) => a + f[k], 0), comp = T('comp'), cub = T('cub'), fal = T('fal'), adi = T('adi');
     const pct = comp ? Math.round(cub / comp * 1000) / 10 : (adi ? 100 : 0);
-    mUlt = { ym, filtro, comp, cub, fal, adi, pct, rows: [...rows], dias: dias.length, parcial, ultimoDia: dias[dias.length - 1] || null, primero: dias[0] || null };
     $('#mComp').textContent = comp.toLocaleString('es-MX'); $('#mCub').textContent = cub.toLocaleString('es-MX'); $('#mFal').textContent = fal.toLocaleString('es-MX'); $('#mAdi').textContent = adi.toLocaleString('es-MX');
     $('#mCubPct').textContent = `${pct}% de cobertura`;
     const [y, m] = ym.split('-').map(Number), parcial = dias.length < new Date(Date.UTC(y, m, 0)).getUTCDate();
+    mUlt = { ym, filtro, comp, cub, fal, adi, pct, rows: [...rows], dias: dias.length, parcial, ultimoDia: dias[dias.length - 1] || null, primero: dias[0] || null };
     $('#mSub').textContent = `${NOM_MES[m - 1][0].toUpperCase() + NOM_MES[m - 1].slice(1)} ${y} · ${filtro ? nombreServ(filtro) : 'todos los servicios'} · ` + (!dias.length ? 'el mes todavía no tiene días completos' : parcial ? `del ${fechaCorta(dias[0])} al ${fechaCorta(dias[dias.length - 1])}${dias[dias.length - 1] === hoy ? '' : ' (hoy se suma mañana)'}` : 'mes completo');
     $('#mPie').innerHTML = pieSVG([{ v: cub, color: 'var(--ok)', label: 'Cubiertos' }, { v: fal, color: 'var(--bad)', label: 'Faltas' }]);
     const pc = v => comp ? (v / comp * 100).toFixed(1) + '%' : '—';
